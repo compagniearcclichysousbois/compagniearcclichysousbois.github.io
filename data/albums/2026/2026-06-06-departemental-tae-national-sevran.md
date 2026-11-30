@@ -4,10 +4,9 @@ titre: "Championnat départemental TAE National 2026 à Sevran"
 date: 2026-06-06
 discipline: tae
 description: "Découvrez les résultats historiques de la Compagnie d'Arc de Clichy-sous-Bois au Championnat Départemental 93 TAE National 2026 : 6 podiums et une coupe !"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/departemental-tae-national-sevran/01
   - 2026/departemental-tae-national-sevran/02
   - 2026/departemental-tae-national-sevran/03
@@ -16,6 +15,7 @@ photos_en_attente:
   - 2026/departemental-tae-national-sevran/06
   - 2026/departemental-tae-national-sevran/07
   - 2026/departemental-tae-national-sevran/08
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/departemental-tae-national-sevran/06

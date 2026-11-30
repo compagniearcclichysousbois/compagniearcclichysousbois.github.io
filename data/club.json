@@ -121,42 +121,12 @@
   },
   "_aide_bureau": "Bureau de la Compagnie : source unique de /la-compagnie/, des données structurées et du pied de page. Uniquement « titre » (accordé : Président / Présidente, Trésorier / Trésorière…), « civilite », « nom » et « confirme » : jamais de téléphone, d'adresse ni d'e-mail personnels. « confirme: false » : affiché [À CONFIRMER] dans l'aperçu, jamais publié. Composition confirmée par la Compagnie le 2026-11-29 (ancienne liste du site, corrigée : nouvelle capitaine). Version publiée : seuls les membres « confirme: true » ; s'il y en a moins de deux, seule la capitaine est affichée (pas d'organigramme incomplet).",
   "bureau": [
-    {
-      "titre": "Capitaine",
-      "civilite": "Mme",
-      "nom": "Sandrine LOISEAU",
-      "confirme": true
-    },
-    {
-      "titre": "Président",
-      "civilite": "M.",
-      "nom": "Georges GUICHARD",
-      "confirme": true
-    },
-    {
-      "titre": "Vice-président",
-      "civilite": "M.",
-      "nom": "Pierre-Emmanuel FOISSAC",
-      "confirme": true
-    },
-    {
-      "titre": "Secrétaire",
-      "civilite": "M.",
-      "nom": "Roger QUESSEVEUR",
-      "confirme": true
-    },
-    {
-      "titre": "Trésorière",
-      "civilite": "Mme",
-      "nom": "Isabelle NIZARD",
-      "confirme": true
-    },
-    {
-      "titre": "Trésorier adjoint",
-      "civilite": "M.",
-      "nom": "Ali SELLAOUTI",
-      "confirme": true
-    }
+    { "titre": "Président", "civilite": "M.", "nom": "Georges GUICHARD", "confirme": true },
+    { "titre": "Capitaine", "civilite": "Mme", "nom": "Sandrine LOISEAU", "confirme": true },
+    { "titre": "Vice-président", "civilite": "M.", "nom": "Pierre-Emmanuel FOISSAC", "confirme": true },
+    { "titre": "Secrétaire", "civilite": "M.", "nom": "Roger QUESSEVEUR", "confirme": true },
+    { "titre": "Trésorière", "civilite": "Mme", "nom": "Isabelle NIZARD", "confirme": true },
+    { "titre": "Trésorier adjoint", "civilite": "M.", "nom": "Ali SELLAOUTI", "confirme": true }
   ],
   "encadrement": {
     "_aide": "Encadrement des séances (/la-compagnie/), texte fourni par la Compagnie le 2026-11-30. SOURCE UNIQUE. Aperçu : tous les membres de la liste ; version publiée : seulement les membres dont « accord_personnel » vaut « oui » (sinon, phrase sans nom). « role » : vide = à compléter (non affiché) ; « diplome » : vide.",
@@ -223,5 +193,7 @@
     "delai_traitement_resultats": "",
     "_aide_delai_resultats": "Délai de traitement d'une demande de rectification ou de retrait d'un nom dans les résultats sportifs (politique de confidentialité, section « Résultats sportifs »). Vide : [À COMPLÉTER] bloquant.",
     "_aide_delai": "Délai de retrait d'une photo sur demande (droit à l'image), par ex. « 72 heures » ou « une semaine ». Affiché dans les mentions légales et la politique de confidentialité ; vide : [À COMPLÉTER] bloquant."
-  }
+  },
+  "photo_accueil": "2026/abat-l-oiseau/14",
+  "photo_accueil_alt": "Archer de la Compagnie à pleine allonge, arc à poulies en main, lors de l'Abat l'oiseau 2026"
 }

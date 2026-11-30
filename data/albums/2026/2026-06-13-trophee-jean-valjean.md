@@ -4,10 +4,9 @@ titre: "9e Trophée Jean-Valjean à Montfermeil"
 date: 2026-06-13
 discipline: tae
 description: "Moisson de podiums pour la Compagnie d'Arc de Clichy-sous-Bois au 9e Trophée Jean-Valjean, organisé par le Montfermeil Arc Club les 13 et 14 juin 2026."
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/trophee-jean-valjean/01
   - 2026/trophee-jean-valjean/02
   - 2026/trophee-jean-valjean/03
@@ -23,6 +22,7 @@ photos_en_attente:
   - 2026/trophee-jean-valjean/15
   - 2026/trophee-jean-valjean/16
   - 2026/trophee-jean-valjean/17
+photos_en_attente:
 photos_hors_selection:
   # photos de l'ancien site non retenues dans la première sélection (non publiées)
   - 2026/trophee-jean-valjean/05

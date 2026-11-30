@@ -4,10 +4,9 @@ titre: "Championnat départemental TAE 2026"
 date: 2026-05-30
 discipline: tae
 description: "Carton plein pour la Compagnie d'Arc de Clichy-sous-Bois au Championnat Départemental TAE ! Découvrez nos archers champions et notre coupe par équipe."
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/tae-aulnay/01
   - 2026/tae-aulnay/02
   - 2026/tae-aulnay/03
@@ -16,6 +15,7 @@ photos_en_attente:
   - 2026/tae-aulnay/06
   - 2026/tae-aulnay/07
   - 2026/tae-aulnay/08
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/tae-aulnay/02

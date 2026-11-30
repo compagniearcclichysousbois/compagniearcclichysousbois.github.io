@@ -4,10 +4,9 @@ titre: "Championnat régional TAE 2026 à Créteil"
 date: 2026-06-20
 discipline: tae
 description: "Découvrez les belles performances d'Ali SELLAOUTI et Alexis S., archers de Clichy-sous-Bois, qualifiés au Championnat Régional TAE distances internationales…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/championnat-regional-tae/01
   - 2026/championnat-regional-tae/02
   - 2026/championnat-regional-tae/03
@@ -15,6 +14,7 @@ photos_en_attente:
   - 2026/championnat-regional-tae/05
   - 2026/championnat-regional-tae/06
   - 2026/championnat-regional-tae/07
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/championnat-regional-tae/01

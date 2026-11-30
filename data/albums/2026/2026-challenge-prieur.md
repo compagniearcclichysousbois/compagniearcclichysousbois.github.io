@@ -3,16 +3,16 @@ type: album
 titre: "Challenge Prieur 2026 à Bagnolet"
 date: 2026
 description: "Superbe réussite pour la Compagnie d'Arc de Clichy-sous-Bois au Challenge Prieur 2026 à Bagnolet ! Découvrez les podiums d'Irem, Eric, Lale et Camille."
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/challenge-prieur/01
   - 2026/challenge-prieur/02
   - 2026/challenge-prieur/03
   - 2026/challenge-prieur/04
   - 2026/challenge-prieur/05
   - 2026/challenge-prieur/06
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/challenge-prieur/01

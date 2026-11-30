@@ -3,10 +3,9 @@ type: album
 titre: "Tir du Roy de France 2026 à Fontenoy"
 date: 2026-05-01
 description: "Le 1er mai 2026, notre Roy Ali SELLAOUTI a représenté la Compagnie d'Arc de Clichy-sous-Bois au tir du Roy de France à Fontenoy."
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/tir-du-roy-de-france/02
   - 2026/tir-du-roy-de-france/04
   - 2026/tir-du-roy-de-france/11
@@ -22,6 +21,7 @@ photos_en_attente:
   - 2026/tir-du-roy-de-france/54
   - 2026/tir-du-roy-de-france/55
   - 2026/tir-du-roy-de-france/58
+photos_en_attente:
 photos_hors_selection:
   # photos de l'ancien site non retenues dans la première sélection (non publiées)
   - 2026/tir-du-roy-de-france/01

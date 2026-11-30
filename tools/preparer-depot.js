@@ -39,6 +39,13 @@ const PHOTOS_SENSIBLES = {
   '2026/bal-des-debutants/bal-2026-02': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
   '2026/bal-des-debutants/bal-2026-16': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
   '2026/bal-des-debutants/bal-2026-19': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
+  // Photos citées dans un album validé le 2026-11-30 mais absentes de l'ancien site : ni dans le registre de provenance,
+  // ni floutées et validées (originaux absents du Mac). Non publiables tant qu'elles ne sont pas traitées.
+  '2025/tir-du-roy-de-france/01': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
+  '2025/bouquet-provincial/26': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
+  '2025/challenge-michel-vicomte/11': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
+  '2026/bouquet-provincial/33': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
+  '2026/saint-sebastien/09': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
 };
 // Albums exclus même si leur sélection est validée : « accord requis » (enfants d'autres clubs possibles).
 // Les retirer de cette liste seulement quand le responsable aura écrit que l'accord est obtenu.
@@ -401,8 +408,9 @@ const fichiersDeRef = (racinePhotos, ref) => {
   for (const [ref, d] of Object.entries(PHOTOS_SENSIBLES)) {
     const base = path.basename(ref), res = { statut_attendu: d.statut };
     const presents = fichiersDeRef(PH, ref).map(f => rel(DEST, f));
-    const nonFloutes = [...manifeste].filter(([p]) => p.includes(`/${base}-`)).map(([p, h]) => [p, h]);
-    const references = pages.filter(f => fs.readFileSync(f, 'utf8').includes(base)).map(f => rel(DEST, f));
+    // Chemin complet de la photo (« 2025/bouquet-provincial/26- ») : un nom court comme « 26 » apparaît partout dans le texte
+    const nonFloutes = [...manifeste].filter(([p]) => p.includes(`/${ref}-`)).map(([p, h]) => [p, h]);
+    const references = pages.filter(f => fs.readFileSync(f, 'utf8').includes(`/${ref}-`)).map(f => rel(DEST, f));
     const nonFloutesPublies = nonFloutes.filter(([, h]) => tousHash.has(h) && listeFloutees.get(tousHash.get(h)) !== h).map(([p]) => p);
     if (d.statut === 'exclue') {
       res.fichiers_dans_la_copie = presents; res.pages_qui_la_citent = references; res.versions_non_floutees_trouvees = nonFloutesPublies;

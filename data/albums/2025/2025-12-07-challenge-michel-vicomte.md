@@ -4,10 +4,9 @@ titre: "Challenge Michel Vicomte 2025"
 date: 2025-12-07
 discipline: salle
 description: "Photos du Challenge Michel Vicomte du 7 décembre 2025."
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2025/challenge-michel-vicomte/01
   - 2025/challenge-michel-vicomte/02
   - 2025/challenge-michel-vicomte/03
@@ -17,6 +16,7 @@ photos_en_attente:
   - 2025/challenge-michel-vicomte/08
   - 2025/challenge-michel-vicomte/09
   - 2025/challenge-michel-vicomte/10
+photos_en_attente:
   - 2025/challenge-michel-vicomte/11
 photos_hors_selection:
 legendes:

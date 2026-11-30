@@ -4,10 +4,9 @@ titre: "Championnat de France TAE 2026 à Riom"
 date: 2026-07-26
 discipline: tae
 description: "Ali SELLAOUTI a représenté la Compagnie d'Arc de Clichy-sous-Bois au Championnat de France TAE 2026 à Riom, en S1 arc classique."
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/championnat-de-france-tae/01
   - 2026/championnat-de-france-tae/02
   - 2026/championnat-de-france-tae/03
@@ -20,6 +19,7 @@ photos_en_attente:
   - 2026/championnat-de-france-tae/11
   - 2026/championnat-de-france-tae/12
   - 2026/championnat-de-france-tae/13
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/championnat-de-france-tae/01

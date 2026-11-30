@@ -4,10 +4,9 @@ titre: "Bouquet Provincial 2026 à Chiry-Ourscamp"
 date: 2026-05-17
 discipline: beursault
 description: "Les archers de Clichy-sous-Bois ont fièrement défilé au Bouquet Provincial 2026. Prochaine étape : le Tir du Bouquet le 12 juillet à Saint-Pathus. Venez les…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/bouquet-provincial/01
   - 2026/bouquet-provincial/02
   - 2026/bouquet-provincial/06
@@ -23,6 +22,7 @@ photos_en_attente:
   - 2026/bouquet-provincial/30
   - 2026/bouquet-provincial/31
   - 2026/bouquet-provincial/32
+photos_en_attente:
   - 2026/bouquet-provincial/33
 photos_hors_selection:
   # photos de l'ancien site non retenues dans la première sélection (non publiées)

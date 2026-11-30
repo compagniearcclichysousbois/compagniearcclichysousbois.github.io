@@ -4,16 +4,16 @@ titre: "Championnats départementaux TAE 2025 — photos"
 date: 2025-05-11
 discipline: tae
 description: "Photos des championnats départementaux de tir à l’arc extérieur 2025 (championnat Jeunes du 11 mai 2025 organisé par la Compagnie, TAE International et…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2025/championnats-departementaux-tae/04
   - 2025/championnats-departementaux-tae/05
   - 2025/championnats-departementaux-tae/06
   - 2025/championnats-departementaux-tae/07
   - 2025/championnats-departementaux-tae/08
   - 2025/championnats-departementaux-tae/09
+photos_en_attente:
   - 2025/championnats-departementaux-tae/01
   - 2025/championnats-departementaux-tae/02
   - 2025/championnats-departementaux-tae/03

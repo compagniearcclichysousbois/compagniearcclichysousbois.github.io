@@ -3,11 +3,9 @@ type: album
 titre: "Tir du Roy de France 2025"
 date: 2025-05-01
 description: "Tir Roy de France 2025. 1 er mai Le 01 mai 2025, nous avons participé au tir du roy de France organisé par la 1ère compagnie d'Arc de Vic Sur Aisnes. \" La…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
-  - 2025/tir-du-roy-de-france/01
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2025/tir-du-roy-de-france/02
   - 2025/tir-du-roy-de-france/03
   - 2025/tir-du-roy-de-france/04
@@ -15,6 +13,8 @@ photos_en_attente:
   - 2025/tir-du-roy-de-france/06
   - 2025/tir-du-roy-de-france/07
   - 2025/tir-du-roy-de-france/08
+photos_en_attente:
+  - 2025/tir-du-roy-de-france/01
 photos_hors_selection:
 legendes:
   - photo: 2025/tir-du-roy-de-france/02

@@ -4,10 +4,9 @@ titre: "Bouquet Provincial 2025 à Soissons"
 date: 2025-05-18
 discipline: beursault
 description: "La Compagnie des Archers de Soissons ont organisé le bouquet provincial 2025. Cette journée du 18 mai 2025 a été exceptionnelle ! Près de 320 compagnies…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2025/bouquet-provincial/01
   - 2025/bouquet-provincial/02
   - 2025/bouquet-provincial/03
@@ -23,6 +22,7 @@ photos_en_attente:
   - 2025/bouquet-provincial/18
   - 2025/bouquet-provincial/24
   - 2025/bouquet-provincial/25
+photos_en_attente:
   - 2025/bouquet-provincial/26
 photos_hors_selection:
   # photos de l'ancien site non retenues dans la première sélection (non publiées)

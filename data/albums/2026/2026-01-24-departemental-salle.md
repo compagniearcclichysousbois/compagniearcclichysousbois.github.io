@@ -4,14 +4,14 @@ titre: "Championnat départemental salle 2026 à Gagny"
 date: 2026-01-24
 discipline: salle
 description: "Résultats du week-end du Championnat départemental 93 en salle (Arena de Gagny, 24 et 25 janvier 2026) : trois titres de vice-champion pour la Compagnie…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/departemental-salle/01
   - 2026/departemental-salle/02
   - 2026/departemental-salle/03
   - 2026/departemental-salle/04
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/departemental-salle/01

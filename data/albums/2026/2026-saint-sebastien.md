@@ -3,10 +3,9 @@ type: album
 titre: "Saint-Sébastien 2026"
 date: 2026
 description: "St Sébastien 2026"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/saint-sebastien/01
   - 2026/saint-sebastien/02
   - 2026/saint-sebastien/03
@@ -15,6 +14,7 @@ photos_en_attente:
   - 2026/saint-sebastien/06
   - 2026/saint-sebastien/07
   - 2026/saint-sebastien/08
+photos_en_attente:
   - 2026/saint-sebastien/09
 photos_hors_selection:
 legendes:

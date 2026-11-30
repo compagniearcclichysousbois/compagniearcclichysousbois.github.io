@@ -4,12 +4,12 @@ titre: "Championnat régional Beursault 2026"
 date: 2026
 discipline: beursault
 description: "Découvrez les résultats exceptionnels de nos archers au Championnat Régional Beursault. Félicitations à Alexis (U18H), Anes S. (U21H) et Ali (S1H) pour leurs…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/championnat-regional-beursault/01
   - 2026/championnat-regional-beursault/02
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/championnat-regional-beursault/01

@@ -4,10 +4,9 @@ titre: "Championnat de France Beursault 2025 à Soissons"
 date: 2025-10-05
 discipline: beursault
 description: "Championnat de France Beursault 2025, organisé par la Compagnie d'arc de Soissons le 5 octobre 2025. 599 archers répartis en 26 catégories ont concouru sur…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2025/championnat-de-france-beursault/01
   - 2025/championnat-de-france-beursault/02
   - 2025/championnat-de-france-beursault/03
@@ -15,6 +14,7 @@ photos_en_attente:
   - 2025/championnat-de-france-beursault/05
   - 2025/championnat-de-france-beursault/06
   - 2025/championnat-de-france-beursault/07
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2025/championnat-de-france-beursault/03

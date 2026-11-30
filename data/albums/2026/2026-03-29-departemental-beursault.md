@@ -4,10 +4,9 @@ titre: "Championnat départemental Beursault 2026"
 date: 2026-03-29
 discipline: beursault
 description: "La Compagnie d’Arc de Clichy-sous-Bois était présente ce dimanche 29 mars 2026 au championnat départemental Beursault, organisé par la Compagnie d’Arc de…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
+  # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
   - 2026/departemental-beursault/01
   - 2026/departemental-beursault/02
   - 2026/departemental-beursault/03
@@ -15,6 +14,7 @@ photos_en_attente:
   - 2026/departemental-beursault/05
   - 2026/departemental-beursault/06
   - 2026/departemental-beursault/07
+photos_en_attente:
 photos_hors_selection:
 legendes:
   - photo: 2026/departemental-beursault/03
