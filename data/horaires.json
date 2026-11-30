@@ -1,0 +1,28 @@
+{
+  "_aide": "Horaires d'ENTRAÎNEMENT (début et fin du tir). Le rendez-vous au local est fixé « avance_rdv_minutes » avant le début : le build vérifie que « rendez_vous_local » correspond. Modifier ici uniquement : le site, l'accueil et les données Google (openingHours) sont mis à jour au prochain build.",
+  "saison": "2026-2027",
+  "avance_rdv_minutes": 15,
+  "jours": [
+    {
+      "jour": "Mercredi", "code": "We",
+      "creneaux": [
+        { "groupe": "1ère année", "rendez_vous_local": "15:45", "debut": "16:00", "fin": "17:30" },
+        { "groupe": "2ème année et plus", "rendez_vous_local": "17:15", "debut": "17:30", "fin": "19:30" }
+      ]
+    },
+    {
+      "jour": "Vendredi", "code": "Fr",
+      "note": "Pas d'entraînement pour la 1ère année",
+      "creneaux": [
+        { "groupe": "2ème année et plus", "rendez_vous_local": "16:00", "debut": "16:15", "fin": "18:00" }
+      ]
+    },
+    {
+      "jour": "Samedi", "code": "Sa",
+      "creneaux": [
+        { "groupe": "1ère année", "rendez_vous_local": "08:45", "debut": "09:00", "fin": "10:30" },
+        { "groupe": "2ème année et plus", "rendez_vous_local": "10:15", "debut": "10:30", "fin": "12:00" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+# --- Ne JAMAIS commiter ---
+# Session de navigation (IONOS) et identifiants
+.playwright-profile/
+auth/
+.env
+*.env
+
+# Dossier de travail local : captures, audits, ancien site, originaux, rapport
+references/
+
+# Données locales sensibles (liste des noms complets de mineurs, notes)
+data/local/
+
+# Outils locaux
+tools/node_modules/
+tools/legacy/
+tools/package-lock.json
+*.log
+__pycache__/
+*.pyc
+
+# Photos d'origine : jamais versionnées, même temporairement (ni les fichiers bruts téléchargés de l'ancien site).
+# Seules sont versionnées, sous docs/assets/photos/, les versions floutées et validées (tools/images-validees.txt)
+# et les photos de l'ancien site traitées sans métadonnées (data/provenance-photos.json).
+# (contrôle obligatoire avant commit : python tools/verifier-images.py)
+*ancien-site-bruts*/
+CieArcCsB-ancien-site/
+# « photos/ » sans « / » initial ignorait AUSSI docs/assets/photos/ (photos publiées) : limité à la racine
+/photos*/
+originaux/
+*originaux*/
+sources/
+# Vidéos : AUCUNE n'est publiée ni versionnée (décision du 2026-11-30), sans exception.
+# Les originaux restent dans l'archive des originaux (hors projet). Contrôle bloquant : tools/verifier-images.py et tools/verifier-videos.py.
+*.[mM][pP]4
+*.[mM]4[vV]
+*.[mM][oO][vV]
+*.[qQ][tT]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[aA][vV][iI]
+*.[wW][mM][vV]
+*.[mM][pP][gG]
+*.[mM][pP][eE][gG]
+*.3[gG][pP]
+*.3[gG]2
+*.[mM][tT][sS]
+*.[mM]2[tT][sS]
+*.[fF][lL][vV]
+*.[fF]4[vV]
+*.[oO][gG][vV]
+*.[vV][oO][bB]
+*.[aA][sS][fF]
+*.zip
+photos-en-attente/
+
+# Travail local : copies floutées, planches de contrôle, modèles
+work/
+# Registre PRIVÉ des autorisations de droit à l'image : jamais versionné ni publié.
+# Le build (tools/build.js) et tools/verifier-images.py échouent s'il est suivi par Git.
+# La feuille d'autorisation scannée reste HORS du projet.
+/work/consentements.json
+consentement*.json
+*.onnx
+
+# Aperçu public (dépôt GitHub PUBLIC, historique permanent) : jamais de fiches officielles (numéros de licence),
+# de fichiers de mots de passe, de noms protégés ni de registres d'autorisations
+*.[pP][dD][fF]
+*password*
+*Password*
+*PASSWORD*
+*mot*de*passe*
+*Mot*de*passe*
+*mdp*
+*MDP*
+noms-proteges*
+*consentement*
+.env.*
+CNAME

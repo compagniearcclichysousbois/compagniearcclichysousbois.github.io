@@ -1,0 +1,44 @@
+{
+  "_aide": "Disciplines affichées sur le site. Le code (salle, tae, beursault, medieval) est celui à écrire dans le champ « discipline: » des résultats et albums. Une description vide s'affiche « [À COMPLÉTER] ». « saison_confirmee: false » : période affichée [À CONFIRMER] dans l'aperçu, masquée dans la version publiée. « a_confirmer » : précisions à valider par le bureau.",
+  "disciplines": [
+    {
+      "code": "salle",
+      "nom": "Tir en salle",
+      "court": "Salle",
+      "saison": "Automne – hiver",
+      "description": "La discipline de l'hiver : on tire en gymnase, à 18 mètres, sur un blason fixe. Idéale pour apprendre le geste et progresser en régularité.",
+      "saison_confirmee": false
+    },
+    {
+      "code": "tae",
+      "nom": "Tir à l'arc extérieur (TAE)",
+      "court": "Extérieur (TAE)",
+      "saison": "Printemps – été",
+      "description": "Le tir en plein air, en épreuves nationales ou internationales, sur des distances qui vont jusqu'à 70 mètres en arc classique — la distance des Jeux olympiques.",
+      "saison_confirmee": false
+    },
+    {
+      "code": "beursault",
+      "nom": "Tir Beursault",
+      "court": "Beursault",
+      "saison": "Toute l'année",
+      "description": "Le tir traditionnel des compagnies d'arc : on tire dans un jeu d'arc, entre deux buttes qui se font face à 50 mètres. Une pratique liée aux traditions de la chevalerie d'arc — bannières, défilés et Bouquet provincial.",
+      "saison_confirmee": false,
+      "album": "/actualites/2025/tir-departemental-beursault/"
+    },
+    {
+      "code": "medieval",
+      "nom": "Tir médiéval",
+      "court": "Tir médiéval",
+      "saison": "",
+      "description": "Le tir médiéval s'inspire de l'usage de l'arc au Moyen Âge. Il se pratique avec des arcs traditionnels, sans viseur moderne, dans un esprit de rencontre proche de celui des compagnies d'archers.",
+      "a_confirmer": "types d'arcs, tenue, épreuves, période de l'année"
+    }
+  ],
+  "niveaux": {
+    "departemental": "Départemental",
+    "regional": "Régional",
+    "national": "National",
+    "concours": "Concours et challenges"
+  }
+}

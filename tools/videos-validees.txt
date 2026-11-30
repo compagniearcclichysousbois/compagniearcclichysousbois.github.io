@@ -1,0 +1,2 @@
+# Aucune vidéo n'est autorisée sur le site ni dans le dépôt (décision du 2026-11-30).
+# Cette liste reste vide : tools/verifier-videos.py bloque toute vidéo et refuse « --valider ».
