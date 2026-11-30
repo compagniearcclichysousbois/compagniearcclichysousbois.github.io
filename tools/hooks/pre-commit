@@ -1,0 +1,16 @@
+#!/bin/sh
+# Hook pre-commit du dépôt de synchronisation privé « ciearccsb » (versionné : tools/hooks/pre-commit).
+# Installation, une fois par copie du dépôt :  node tools/installer-hooks.js
+#
+# Lance « node tools/synchro.js commit » : réglages (branche main, adresse noreply), fichiers interdits ou ajoutés de
+# force malgré le .gitignore, commit hors de la machine maître (le PC est gelé), docs/ non issu d'une régénération
+# complète et reproductible (build relancé, docs/ identique à l'index), tailles, noms ne différant que par la casse, contenu ajouté
+# (chemins locaux, secrets, téléphones, numéros de licence, noms protégés, adresses e-mail), puis
+# tools/verifier-images.py et tools/verifier-videos.py.
+# « git commit --no-verify » contourne tout hook : ne jamais l'utiliser sur ce dépôt.
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit : REFUSÉ - Node.js introuvable, le commit ne peut pas être contrôlé." >&2
+  exit 1
+fi
+exec node tools/synchro.js commit

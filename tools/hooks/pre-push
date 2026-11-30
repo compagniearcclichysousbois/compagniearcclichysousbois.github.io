@@ -1,0 +1,90 @@
+#!/bin/sh
+# Hook pre-push du dépôt de synchronisation privé « ciearccsb » (versionné : tools/hooks/pre-push).
+# Installation, une fois par copie du dépôt (PC ou Mac) :  node tools/installer-hooks.js
+#
+# Seul envoi accepté : la branche locale main vers la branche main du dépôt compagniearcclichysousbois/ciearccsb,
+# en avance rapide (sans réécrire l'historique).
+# Refusés : toute autre branche, étiquette ou référence ; toute suppression ; --all, --branches, --mirror ;
+#           --force, -f, --force-with-lease, --force-if-includes, refspec « +… » ; --delete, --prune ;
+#           tout autre dépôt distant (en particulier compagniearcclichysousbois.github.io).
+# Les options sont lues dans la ligne de commande de « git push » quand le système le permet (macOS, Linux,
+# Windows via PowerShell) ; dans tous les cas, chaque référence envoyée est contrôlée.
+# « git push --no-verify » contourne tout hook : ne jamais l'utiliser sur ce dépôt.
+
+set -u
+set -f
+distant_url=${2:-}
+refus=0
+refuser() { printf 'pre-push : REFUSÉ - %s\n' "$1" >&2; refus=1; }
+est_zero() { case "$1" in *[!0]*) return 1 ;; *) return 0 ;; esac; }
+
+# 1. Dépôt distant autorisé
+url_min=$(printf '%s' "$distant_url" | tr 'A-Z' 'a-z')
+case "$url_min" in
+  *[/:]compagniearcclichysousbois/ciearccsb|*[/:]compagniearcclichysousbois/ciearccsb.git|*[/:]compagniearcclichysousbois/ciearccsb/) ;;
+  *) refuser "dépôt distant non autorisé ($distant_url) : seul compagniearcclichysousbois/ciearccsb est permis" ;;
+esac
+
+# 2. Options de la commande « git push »
+ligne_push() {
+  if [ -r "/proc/$$/winpid" ] && command -v powershell.exe >/dev/null 2>&1; then
+    # Windows (Git Bash) : on remonte les processus parents jusqu'à « git … push … »
+    w=$(cat "/proc/$$/winpid")
+    powershell.exe -NoProfile -NonInteractive -Command "\$p=$w; for(\$i=0; \$i -lt 8 -and \$p; \$i++){ \$o=Get-CimInstance Win32_Process -Filter \"ProcessId=\$p\"; if(-not \$o){break}; if(\$o.CommandLine -match '(?i)git(\.exe)?.?\s+(\S+\s+)*?push(\s|\$)'){ \$o.CommandLine; break }; \$p=\$o.ParentProcessId }" </dev/null 2>/dev/null | tr -d '\r'
+    return 0
+  fi
+  if [ -r "/proc/$PPID/cmdline" ]; then
+    # Linux
+    a=$(tr '\0' ' ' < "/proc/$PPID/cmdline")
+    case "$a" in *git*push*) printf '%s\n' "$a"; return 0 ;; esac
+  fi
+  # macOS (et Linux sans /proc)
+  p=$PPID; i=0
+  while [ "$i" -lt 8 ] && [ -n "$p" ] && [ "$p" -gt 1 ] 2>/dev/null; do
+    a=$(ps -o args= -p "$p" 2>/dev/null </dev/null) || break
+    case "$a" in *git*push*) printf '%s\n' "$a"; return 0 ;; esac
+    p=$(ps -o ppid= -p "$p" 2>/dev/null </dev/null | tr -d ' ')
+    i=$((i + 1))
+  done
+  return 0
+}
+commande=$(ligne_push)
+if [ -n "$commande" ]; then
+  apres=${commande#*push}
+  for t in $apres; do
+    t=${t#\"}; t=${t%\"}; t=${t#\'}; t=${t%\'}
+    case "$t" in
+      --all|--branches|--mirror) refuser "option $t interdite" ;;
+      --force|--force-with-lease|--force-with-lease=*|--force-if-includes) refuser "option $t interdite" ;;
+      --delete|--prune) refuser "option $t interdite" ;;
+      --*) ;;
+      -*[fd]*) refuser "option $t interdite (-f : force, -d : suppression)" ;;
+      +*) refuser "refspec forcée « $t » interdite" ;;
+    esac
+  done
+fi
+
+# 3. Références envoyées (lignes : <réf. locale> <sha local> <réf. distante> <sha distant>)
+while read -r ref_locale sha_local ref_distante sha_distant; do
+  [ -n "$ref_locale" ] || continue
+  if est_zero "$sha_local"; then
+    refuser "suppression de $ref_distante interdite"
+    continue
+  fi
+  if [ "$ref_locale" != "refs/heads/main" ]; then
+    if [ "$ref_locale" = "HEAD" ] && [ "$(git symbolic-ref -q HEAD)" = "refs/heads/main" ]; then :; else
+      refuser "seule la branche main peut être poussée (ici : $ref_locale)"
+    fi
+  fi
+  [ "$ref_distante" = "refs/heads/main" ] || refuser "seule la destination main est autorisée (ici : $ref_distante)"
+  if ! est_zero "$sha_distant"; then
+    git merge-base --is-ancestor "$sha_distant" "$sha_local" 2>/dev/null ||
+      refuser "$ref_distante ne serait pas mise à jour en avance rapide (équivaut à --force) : récupérer d'abord avec « git pull --ff-only »"
+  fi
+done
+
+if [ "$refus" -ne 0 ]; then
+  echo "pre-push : rien n'a été envoyé." >&2
+  exit 1
+fi
+exit 0

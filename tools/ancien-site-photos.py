@@ -410,6 +410,14 @@ def main():
     a.add_argument('commande', choices=['registre', 'associer', 'traiter', 'rapport'])
     a.add_argument('--accord', nargs='*', help='refs AAAA/album/NN d\'albums anciens explicitement autorisées')
     o = a.parse_args()
+    if o.commande == 'traiter':  # écrit dans docs/assets/photos/
+        # Garde-fou (SYNC-PC-MAC.md) : rien n'est écrit dans docs/ sans le registre privé (même règle que tools/lib/prive.js)
+        manquants = [r for r in ('data/local/noms-proteges.txt', 'work/consentements.json')
+                     if not os.path.isfile(os.path.join(RACINE, *r.split('/')))]
+        if manquants:
+            sys.stderr.reconfigure(encoding='utf-8', errors='replace') if hasattr(sys.stderr, 'reconfigure') else None
+            sys.exit("ARRÊT : registre absent : le restaurer sur la machine maître (Mac) depuis la sauvegarde chiffrée (" + ', '.join(manquants)
+                     + ' introuvable(s)). Procédure : SYNC-PC-MAC.md.')
     {'registre': cmd_registre, 'associer': cmd_associer, 'traiter': cmd_traiter, 'rapport': cmd_rapport}[o.commande](o)
 
 

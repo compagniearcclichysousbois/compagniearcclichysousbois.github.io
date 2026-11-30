@@ -3,16 +3,20 @@
 Site statique généré à partir de fichiers Markdown et JSON. Il faut Node.js pour le site, et Python 3 pour le contrôle
 des images (bloquant) et le floutage.
 
+Depuis le 2026-11-30, le **Mac est la machine maître** (registre des accords, noms protégés, photos, floutage, `docs/`,
+publication) ; le PC est gelé et ne sert plus que d'archive. Procédure : [SYNC-PC-MAC.md](SYNC-PC-MAC.md).
+Sur le Mac, la commande Python est `python3`.
+
 ```
 node tools/build.js                 # aperçu (les [À COMPLÉTER] sont visibles), écrit dans docs/
 node tools/build.js --production    # version publiable : échoue s'il reste une information bloquante
-node tools/serve.js                 # aperçu local sur http://127.0.0.1:8080/ (dossier docs/ uniquement)
+PORT=8081 node tools/serve.js       # aperçu local sur http://127.0.0.1:8081/ (dossier docs/ uniquement ; 8080 par défaut, occupé sur le Mac)
 python tools/serveur-local.py       # aperçu local sur http://127.0.0.1:8000/ avec les types de GitHub Pages (image/webp…) ; ne pas utiliser « python -m http.server »
 python tools/verifier-images.py     # contrôle des images AVANT CHAQUE COMMIT (aussi lancé, en mode --site, par le build)
 python tools/verifier-videos.py                  # contrôle des vidéos AVANT CHAQUE COMMIT (aussi lancé, en mode --site, par le build)
 python tools/verifier-videos.py --inventaire FICHIER   # inventaire d'une vidéo en lecture seule (durée, audio, métadonnées)
 python tools/flouter-photos.py detecter|designer|generer --liste work/listes/xxx.json   # floutage par désignation (voir le guide)
-node tools/audit.js                 # audit Playwright (desktop / tablette / mobile) : BLOQUANT si le blason manque ou si la visionneuse photo échoue ; nécessite tools/node_modules et Edge
+node tools/audit.js                 # audit Playwright (desktop / tablette / mobile) : BLOQUANT si le blason manque ou si la visionneuse photo échoue ; nécessite tools/node_modules et Chrome (sinon Edge ; AUDIT_NAVIGATEUR=chrome|edge pour forcer)
 node tools/ancien-site-recuperer.js                      # relevé en lecture seule des images de l'ancien site public
 python tools/ancien-site-photos.py registre|associer|traiter|rapport   # photos reprises de l'ancien site (sans flou)
 ```
@@ -22,7 +26,7 @@ python tools/ancien-site-photos.py registre|associer|traiter|rapport   # photos 
 - Les **originaux ne sont jamais dans le projet** : ils sont rangés dans l'archive des originaux (hors projet),
   avec leurs sommes de contrôle. Les fichiers téléchargés de l'ancien site y sont aussi rangés (ils peuvent
   contenir des métadonnées).
-  Les scripts qui lisent cette archive (`tools/photos-triees.py`, `tools/ancien-site-photos.py`, `tools/ancien-site-recuperer.js`, et le contrôle des originaux de `tools/verifier-images.py` / `tools/verifier-videos.py`) prennent son dossier dans la variable d'environnement `ARCHIVE_ORIGINAUX`, **sans valeur par défaut** : aucun chemin local n'est écrit dans le dépôt. Exemple (PowerShell) : `$env:ARCHIVE_ORIGINAUX = '<dossier de l''archive>'`. Sans cette variable, les scripts de traitement s'arrêtent et les contrôles utilisent les empreintes déjà connues (cache local de `work/`).
+  Les scripts qui lisent cette archive (`tools/photos-triees.py`, `tools/ancien-site-photos.py`, `tools/ancien-site-recuperer.js`, et le contrôle des originaux de `tools/verifier-images.py` / `tools/verifier-videos.py`) prennent son dossier dans la variable d'environnement `ARCHIVE_ORIGINAUX`, **sans valeur par défaut** : aucun chemin local n'est écrit dans le dépôt. Exemple (Terminal du Mac) : `export ARCHIVE_ORIGINAUX='<dossier de l'\''archive>'`. Sans cette variable, les scripts de traitement s'arrêtent et les contrôles utilisent les empreintes déjà connues (cache local de `work/`).
 - **Circuit 1 : photos reprises de l'ancien site public** (www.1erecompagniedarcdeclichysousbois.fr). Elles avaient
   été mises en ligne par la Compagnie avec le consentement des personnes : **pas de flou** (décision du 2026-11-29).
   On reprend la version publiée sur l'ancien site, sans aucune métadonnée, en WebP aux noms neutres. Chaque photo est
@@ -60,7 +64,7 @@ Pour ajouter un contenu : voir **[AJOUTER_UN_RESULTAT.md](AJOUTER_UN_RESULTAT.md
 | `photos/`, `photos-en-attente/`, tout dossier d'originaux | Interdits dans le projet (bloqués par `.gitignore` et par le contrôle) | **non** |
 | `src/assets/` | CSS, JavaScript, logo | oui |
 | `tools/` | Génération, aperçu, audit, floutage, contrôle des images | oui (sauf `legacy/`, `node_modules/`) |
-| `docs/` | Site généré (servi par GitHub Pages depuis `/docs`) | oui |
+| `docs/` | Site généré (servi par GitHub Pages depuis `/docs`) ; commité seulement sur la machine maître après régénération complète (SYNC-PC-MAC.md §7) | oui |
 | `work/visages/` | Désignations des visages (flou / net), une fiche JSON par photo | **non** |
 | `data/local/`, `references/`, `work/`, `.playwright-profile/` | Fichiers de travail locaux (copies floutées, planches de contrôle) | **non** |
 

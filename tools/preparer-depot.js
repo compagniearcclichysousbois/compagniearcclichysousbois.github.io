@@ -16,10 +16,14 @@ const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
+// Garde-fou (SYNC-PC-MAC.md) : jamais de dépôt de publication préparé sans le registre privé
+require('./lib/prive').exigerRegistres(ROOT, 'Préparation du dépôt de publication');
 const SIMU = path.join(ROOT, 'work', 'depot-simule');
 const DEST = path.join(SIMU, 'arbre');
 const AUDIT = process.argv.includes('--audit');
 const PORT = 8091;
+// Seul dépôt distant admis pour la copie (remote « origin ») : le dépôt de publication github.io. Ce script ne pousse rien.
+const URL_PUBLICATION = /^(https:\/\/github\.com\/|git@github\.com:)compagniearcclichysousbois\/compagniearcclichysousbois\.github\.io(\.git)?\/?$/i;
 
 /* =====================================================================
    Décisions du responsable appliquées à l'APERÇU PUBLIC (modifier ici, jamais à la main dans la copie)
@@ -30,6 +34,11 @@ const PORT = 8091;
 const PHOTOS_SENSIBLES = {
   '2025/tir-departemental-beursault/beursault-2025-07': { statut: 'exclue', motif: 'mineurs d\'autres compagnies : floutage en attente de désignation' },
   '2025/tir-departemental-beursault/beursault-2025-08': { statut: 'exclue', motif: 'mineurs d\'autres compagnies : floutage en attente de désignation' },
+  // Bal des débutants 2026 : texte brodé de l'archer d'un autre club à masquer ; traitement impossible sans les originaux
+  // (décision du responsable du 2026-11-30 : retirées de la relecture, elles reviendront après traitement)
+  '2026/bal-des-debutants/bal-2026-02': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
+  '2026/bal-des-debutants/bal-2026-16': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
+  '2026/bal-des-debutants/bal-2026-19': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
 };
 // Albums exclus même si leur sélection est validée : « accord requis » (enfants d'autres clubs possibles).
 // Les retirer de cette liste seulement quand le responsable aura écrit que l'accord est obtenu.
@@ -157,9 +166,15 @@ const fichiersDeRef = (racinePhotos, ref) => {
   if (!DEST.startsWith(SIMU + path.sep)) throw new Error('destination hors de work/depot-simule');
   fs.mkdirSync(DEST, { recursive: true });
   if (fs.existsSync(path.join(DEST, '.git'))) {
-    const remotes = git('remote').trim();
-    if (remotes) throw new Error(`la copie a un remote Git (${remotes}) : arrêt (aucun push avant le « go » écrit)`);
-    console.log('  .git conservé, aucun remote');
+    const remotes = git('remote').trim().split(/\r?\n/).filter(Boolean);
+    if (remotes.length) {
+      // Version adaptée au seul dépôt distant github.io : un unique remote « origin » vers ce dépôt, rien d'autre
+      const urls = remotes.length === 1 && remotes[0] === 'origin' ? git('remote', 'get-url', '--all', 'origin').trim().split(/\r?\n/) : [];
+      const pushs = remotes.length === 1 && remotes[0] === 'origin' ? git('remote', 'get-url', '--push', '--all', 'origin').trim().split(/\r?\n/) : [];
+      if (!urls.length || ![...urls, ...pushs].every(u => URL_PUBLICATION.test(u)))
+        throw new Error(`la copie a un remote Git non autorisé (${remotes.join(', ')}) : seul « origin » vers compagniearcclichysousbois/compagniearcclichysousbois.github.io est admis`);
+      console.log('  .git conservé, remote unique : origin = compagniearcclichysousbois.github.io (aucun push par ce script)');
+    } else console.log('  .git conservé, aucun remote');
   } else {
     git('init', '-q', '-b', 'main');
     git('config', 'core.autocrlf', 'false');
@@ -232,9 +247,19 @@ const fichiersDeRef = (racinePhotos, ref) => {
       if (p && !publiees.has(p)) err(`${rel(DEST, f)} : photo de page « ${p} » non publiée`);
     }
   }
+  // Manifeste de la copie (tools/images-validees.txt) : sans les empreintes des photos sensibles exclues
+  {
+    const fm = path.join(DEST, 'tools', 'images-validees.txt');
+    const bases = Object.entries(PHOTOS_SENSIBLES).filter(([, d]) => d.statut === 'exclue').map(([r]) => `docs/assets/photos/${r}-`);
+    const lignes = fs.readFileSync(fm, 'utf8').split(/\r?\n/);
+    const gardees = lignes.filter(l => { const m = /^[0-9a-f]{64}\s+(\S+)/.exec(l.trim()); return !(m && bases.some(b => m[1].startsWith(b))); });
+    exclusions.manifeste_lignes_retirees = lignes.length - gardees.length;
+    fs.writeFileSync(fm, gardees.join('\n'));
+  }
   rapport.exclusions = exclusions;
   console.log(`  ${exclusions.albums.length} album(s) non validé(s) sans photo ; photos sensibles retirées : ${exclusions.photos.flatMap(x => x.refs).join(', ') || 'aucune'}`);
   console.log(`  ${exclusions.fichiers_retires} fichier(s) image retiré(s) de la copie ; bandeau d'accueil : ${exclusions.bandeau_accueil}`);
+  console.log(`  manifeste de la copie : ${exclusions.manifeste_lignes_retirees} empreinte(s) de photos exclues retirée(s)`);
 
   /* ---------- 3. Build d'aperçu et contrôle des images ---------- */
   titre('Build d\'aperçu (node tools/build.js, sans --production)');
@@ -253,6 +278,9 @@ const fichiersDeRef = (racinePhotos, ref) => {
 
   /* ---------- 4. Index Git (ce qui serait commité) ---------- */
   titre('Index Git (aucun commit)');
+  // Rapports techniques du build (references/a-completer.json, a-confirmer.json) : versionnés dans le dépôt privé,
+  // jamais dans le dépôt de publication. Ils sont retirés de la copie après le build.
+  fs.rmSync(path.join(DEST, 'references'), { recursive: true, force: true });
   git('read-tree', '--empty');
   git('add', '-A');
   const suivis = git('ls-files', '-z').split('\0').filter(Boolean).sort();
@@ -361,11 +389,12 @@ const fichiersDeRef = (racinePhotos, ref) => {
   rapport.a_completer_visibles = { occurrences: occ, distincts: todos.size, liste: Object.fromEntries([...todos].sort()) };
   const aConfirmer = pages.filter(f => fs.readFileSync(f, 'utf8').includes('[À CONFIRMER'));
   if (aConfirmer.length) err(`[À CONFIRMER] visible sur ${aConfirmer.length} page(s)`);
-  // 5h. Photos sensibles (07, 08) : version floutée volontaire seulement, ou exclusion totale
+  // 5h. Photos sensibles (Beursault 2025 : 07, 08 ; Bal 2026 : 02, 16, 19) : version floutée volontaire seulement, ou exclusion totale
   const listeFloutees = new Map();
   if (fs.existsSync(FLOUTEES_VOLONTAIREMENT)) for (const l of fs.readFileSync(FLOUTEES_VOLONTAIREMENT, 'utf8').split(/\r?\n/)) { const m = /^([0-9a-f]{64})\s+(\S+)/.exec(l.trim()); if (m) listeFloutees.set(m[2], m[1]); }
   const manifeste = new Map();
-  for (const l of fs.readFileSync(path.join(DEST, 'tools', 'images-validees.txt'), 'utf8').split(/\r?\n/)) { const m = /^([0-9a-f]{64})\s+(\S+)/.exec(l.trim()); if (m) manifeste.set(m[2], m[1]); }
+  // Manifeste COMPLET du projet (celui de la copie n'a plus les empreintes des photos exclues)
+  for (const l of fs.readFileSync(path.join(ROOT, 'tools', 'images-validees.txt'), 'utf8').split(/\r?\n/)) { const m = /^([0-9a-f]{64})\s+(\S+)/.exec(l.trim()); if (m) manifeste.set(m[2], m[1]); }
   const tousHash = new Map(); // sha -> fichier (docs de la copie)
   for (const f of walk(DOCS)) if (/\.(webp|jpe?g|png)$/i.test(f)) tousHash.set(sha256(f), rel(DEST, f));
   rapport.test_photos_sensibles = {};

@@ -376,6 +376,10 @@ def main():
         if not hooks:
             sys.exit('Pas de dépôt Git : lancer « git init » d\'abord.')
         h = os.path.join(RACINE, hooks[0], 'pre-commit')
+        if os.path.normcase(os.path.abspath(os.path.dirname(h))) == os.path.normcase(os.path.join(RACINE, 'tools', 'hooks')):
+            # Dépôt de synchronisation : le hook versionné tools/hooks/pre-commit lance déjà ce contrôle (tools/synchro.js)
+            print('Rien à installer : le hook versionné tools/hooks/pre-commit lance déjà ce contrôle '
+                  '(activation : node tools/installer-hooks.js).'); return
         open(h, 'w', newline='\n').write('#!/bin/sh\nexec python tools/verifier-images.py\n')
         print('Hook installé :', h); return
 

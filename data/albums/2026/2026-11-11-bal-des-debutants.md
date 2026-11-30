@@ -10,7 +10,6 @@ organisateur: "Comité départemental de tir à l'arc de la Seine-Saint-Denis (C
 voir_aussi: /competitions/bal-des-debutants/
 photos:
   - 2026/bal-des-debutants/bal-2026-01
-  - 2026/bal-des-debutants/bal-2026-02
   - 2026/bal-des-debutants/bal-2026-03
   - 2026/bal-des-debutants/bal-2026-04
   - 2026/bal-des-debutants/bal-2026-05
@@ -22,10 +21,8 @@ photos:
   - 2026/bal-des-debutants/bal-2026-11
   - 2026/bal-des-debutants/bal-2026-12
   - 2026/bal-des-debutants/bal-2026-15
-  - 2026/bal-des-debutants/bal-2026-16
   - 2026/bal-des-debutants/bal-2026-17
   - 2026/bal-des-debutants/bal-2026-18
-  - 2026/bal-des-debutants/bal-2026-19
   - 2026/bal-des-debutants/bal-2026-20
   - 2026/bal-des-debutants/bal-2026-21
   - 2026/bal-des-debutants/bal-2026-22
@@ -71,6 +68,10 @@ legendes:
     alt: "Archer à l'armement, arc à branches blanches, face aux cibles"
   - photo: 2026/bal-des-debutants/bal-2026-22
     alt: "Participants assis au sol et sur des chaises dans la grande salle"
+photos_en_attente:
+  - 2026/bal-des-debutants/bal-2026-02
+  - 2026/bal-des-debutants/bal-2026-16
+  - 2026/bal-des-debutants/bal-2026-19
 ---
 
 Le 11 novembre 2026, les archers de 1ère et de 2ème année de la Compagnie ont pris part au Bal des débutants. Ce rendez-vous annuel, organisé par le Comité départemental de tir à l'arc de la Seine-Saint-Denis (CD93), permet d'évaluer les archers débutants des clubs et compagnies du département.

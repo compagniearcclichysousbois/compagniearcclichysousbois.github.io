@@ -133,11 +133,22 @@ def cmd_traiter(o):
     sys.exit(r.returncode)
 
 
+def exiger_registres():
+    """Garde-fou (SYNC-PC-MAC.md) : rien n'est écrit dans docs/ sans le registre privé (même règle que tools/lib/prive.js)."""
+    manquants = [r for r in ('data/local/noms-proteges.txt', 'work/consentements.json')
+                 if not os.path.isfile(os.path.join(RACINE, *r.split('/')))]
+    if manquants:
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace') if hasattr(sys.stderr, 'reconfigure') else None
+        sys.exit("ARRÊT : registre absent : le restaurer sur la machine maître (Mac) depuis la sauvegarde chiffrée (" + ', '.join(manquants)
+                 + ' introuvable(s)). Procédure : SYNC-PC-MAC.md.')
+
+
 def main():
     a = argparse.ArgumentParser(description='Photos triées par le responsable (sans flou), album par album.')
     s = a.add_subparsers(dest='cmd', required=True)
     t = s.add_parser('traiter'); t.add_argument('--liste', required=True); t.add_argument('--seulement', default='')
     o = a.parse_args()
+    exiger_registres()
     cmd_traiter(o)
 
 

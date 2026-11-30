@@ -50,8 +50,7 @@
     "ville": "Clichy-sous-Bois",
     "latitude": 48.9118586,
     "longitude": 2.5418296,
-    "itineraire": "https://maps.app.goo.gl/ZHmWEWLGasyQn3MC9",
-    "entree": ""
+    "itineraire": "https://maps.app.goo.gl/ZHmWEWLGasyQn3MC9"
   },
   "gymnase": {
     "nom": "Gymnase Paul-Vaillant-Couturier",
@@ -68,24 +67,27 @@
     "itineraire": "https://www.google.com/maps/dir/?api=1&destination=48.90974,2.54141"
   },
   "seance": {
-    "_aide": "Déroulement d'une séance (4 étapes). Valeur vide : [À COMPLÉTER].",
+    "_aide": "Déroulement d'une séance (4 étapes), textes confirmés par le responsable le 2026-11-30. SOURCE UNIQUE : accueil, /nous-rejoindre/, FAQ, pages enfants et adultes, /la-compagnie/. Le rendez-vous au local (15 minutes avant) vient de data/horaires.json (avance_rdv_minutes). Aucune heure de retour au local : le texte dit « à la fin de la séance ». Valeur vide : [À COMPLÉTER].",
+    "acces_local": "Entrez dans le parc de la Mairie et suivez les indications jusqu'au local de la Compagnie. Franchissez ensuite la porte du jardin, puis entrez par la porte du local.",
     "trajet_local_gymnase": "Avec le matériel, tout le monde rejoint à pied le gymnase Paul-Vaillant-Couturier, allée Maurice Audin, en traversant le champ situé derrière la Compagnie, accompagné par les entraîneurs et/ou les responsables.",
-    "duree_trajet": "",
-    "retour_materiel": "À la fin, tous les archers rentrent au local avec les entraîneurs pour ranger leur matériel. Les plus jeunes attendent leurs parents au local ; les plus grands peuvent repartir seuls.",
-    "depart_seul": "",
-    "_aide_depart_seul": "Âge à partir duquel un archer peut repartir seul, autorisation parentale et heure de retour au local.",
-    "avance_rdv": "Les archers arrivent au local 15 minutes avant l'heure d'entraînement pour récupérer arcs, flèches et protections, puis vont au gymnase."
+    "duree_trajet_minutes": 2,
+    "_aide_duree_trajet": "Nombre de minutes à pied du local au gymnase, affiché « Le trajet dure environ 2 minutes à pied. »",
+    "retour_materiel": "À la fin de la séance, tous les archers rentrent au local avec les entraîneurs et/ou les responsables pour ranger leur matériel.",
+    "age_sortie_seul": 15,
+    "autorisation_parentale_moins_de_15_ans": true,
+    "_aide_sortie": "Phrase générée par le build à partir de age_sortie_seul : « Les archers de moins de 15 ans ne peuvent repartir seuls que si leurs parents ont signé une autorisation ; sinon, ils attendent leurs parents au local. À partir de 15 ans, les archers peuvent repartir seuls. » Les feuilles d'autorisation signées ne sont JAMAIS publiées sur le site ni versées dans le dépôt."
   },
   "inscription": {
     "_aide": "Tarifs : data/tarifs.json (source unique). Valeur vide : [À COMPLÉTER].",
     "age_minimum": "9 ans",
     "pret_materiel": "Le matériel (arcs, flèches, protections) est prêté au local.",
     "tenue": "Le t-shirt de la Compagnie est fourni la première année d'inscription et compris dans le prix de l'inscription. Les années suivantes, rien à payer, sauf pour acheter un nouveau t-shirt (abîmé ou devenu trop petit).",
-    "prix_tshirt_remplacement": "",
     "rejoindre_en_cours_annee": "Possible, avec paiement de la cotisation complète.",
     "apres_essai": "Après l'essai, l'inscription se fait directement sur place. Des membres de la Compagnie s'occupent de l'essai, d'autres des inscriptions, d'autres de préparer le matériel des nouveaux inscrits.",
     "documents": "",
-    "moyens_paiement": "",
+    "_aide_documents": "Liste des documents d'inscription encore à compléter. L'autorisation parentale de sortie (moins de 15 ans qui repartent seuls) est ajoutée par le build à partir de data/club.json « seance ».",
+    "modele_autorisation_sortie": "",
+    "_aide_modele_autorisation_sortie": "Modèle de la feuille d'autorisation parentale de sortie, fourni par la Compagnie. Vide : [À COMPLÉTER]. Ne jamais publier ni verser dans le dépôt une feuille signée.",
     "periode": "",
     "dates_saison": "",
     "autorisation_droit_image": ""

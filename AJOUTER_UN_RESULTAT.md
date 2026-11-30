@@ -155,7 +155,7 @@ Tout se change **à un seul endroit** :
 | Quoi | Fichier |
 |---|---|
 | Horaires d'entraînement et rendez-vous au local (15 min avant ; le site vérifie le calcul) | `data/horaires.json` |
-| E-mail, adresses, slogan, inscription (âge, tenue, documents, paiement), déroulement d'une séance, mentions légales (dont le délai de retrait d'une photo ; le responsable de la publication n'est jamais déduit du bureau) | `data/club.json` |
+| E-mail, adresses, slogan, inscription (âge, tenue, documents), déroulement d'une séance, mentions légales (dont le délai de retrait d'une photo ; le responsable de la publication n'est jamais déduit du bureau) | `data/club.json` |
 | Bureau (capitaine, président…) : **source unique** de la page La Compagnie, des données structurées et du pied de page | `data/club.json`, liste `bureau` : `titre` accordé (Présidente, Trésorier…), `civilite`, `nom`, `confirme` — nom et fonction seulement, jamais de téléphone, d'adresse ni d'e-mail personnels. Un membre `confirme: false` n'apparaît que dans l'aperçu ; la version publiée n'affiche que les membres confirmés, et seulement la capitaine tant que moins de deux le sont. N'ajoutez un poste qu'une fois son titulaire confirmé par le bureau. |
 | Fondation et histoire de la Compagnie | `data/club.json` : `annee_fondation` (1852 ; l'ancienneté est calculée par le build, n'écrivez jamais de nombre d'années), bloc `histoire` (fondateur, lieu d'origine, siège et jeu d'arc, `reperes` sourcés de la frise) |
 | Page « Histoire du tir à l'arc » (histoire générale, distincte de celle de la Compagnie) | `data/pages/pratiquer/histoire-du-tir-a-l-arc.md` (`article: true` et `date:` pour les données structurées Article) |

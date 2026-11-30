@@ -38,7 +38,7 @@ const norm = u => { const x = new URL(u, ORIGINE); x.hash = ''; if (!x.pathname.
 (async () => {
   fs.mkdirSync(BRUTS, { recursive: true });
   fs.mkdirSync(path.dirname(RELEVE), { recursive: true });
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await require('./lib/navigateur').lancerNavigateur(chromium);
   const ctx = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
 

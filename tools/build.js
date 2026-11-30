@@ -20,6 +20,9 @@ const OUT = path.join(ROOT, 'docs');
 // Ce dossier est conservé lors du nettoyage de docs/. Les originaux restent hors du projet.
 const PHOTOS = path.join(OUT, 'assets', 'photos');
 const PROD = process.argv.includes('--production');
+// Garde-fou (SYNC-PC-MAC.md) : sans le registre privé (data/local/noms-proteges.txt, work/consentements.json), les
+// contrôles des noms protégés et des textes alternatifs seraient sautés : aucune génération de docs/.
+require('./lib/prive').exigerRegistres(ROOT, 'Génération de docs/');
 
 const readJSON = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
 const CLUB = readJSON('club.json');
@@ -93,7 +96,7 @@ const TODO = {
   reseaux_sociaux: 'Réseaux sociaux',
   web3forms: 'Clé Web3Forms (formulaire de contact)',
   conservation_formulaire: ["Durée de conservation des messages reçus par le formulaire de contact", true],
-  entree_local: 'Entrée du local (comment le trouver)',
+  acces_local: 'Accès au local (comment le trouver)',
   trajet: 'Trajet du local au gymnase',
   retour_materiel: 'Retour du matériel après la séance',
   securite_transport: 'Sécurité du transport des arcs',
@@ -108,9 +111,8 @@ const TODO = {
   bureau: 'Bureau : poste à confirmer',
   date: 'Date exacte',
   duree_trajet: 'Durée du trajet du local au gymnase',
-  depart_seul: "Âge à partir duquel un archer peut repartir seul, autorisation parentale et heure de retour au local",
-  prix_tshirt: 'Prix du t-shirt de remplacement',
-  moyens_paiement: 'Moyens de paiement',
+  depart_seul: "Âge à partir duquel un archer peut repartir seul et autorisation parentale",
+  modele_autorisation_sortie: "Modèle de la feuille d'autorisation parentale de sortie",
   selection_photos: ['Première sélection photo à valider', true],
   delai_retrait_photo: ["Délai de retrait d'une photo sur demande (droit à l'image)", true],
   generique: 'Information à compléter',
@@ -724,7 +726,11 @@ function clubLD(quelle = 'compagnie') {
   return ld;
 }
 
-const ASSET_V = Date.now().toString(36);
+// Version de site.css et site.js dans les adresses (?v=) : empreinte de leur CONTENU (fins de ligne normalisées), et
+// non plus l'heure du build, qui changeait toutes les pages à chaque build. Même contenu = mêmes pages.
+const ASSET_V = require('crypto').createHash('sha256')
+  .update(['css/site.css', 'js/site.js'].map(f => fs.readFileSync(path.join(SRC, 'assets', ...f.split('/')), 'utf8').replace(/\r\n/g, '\n')).join('\0'))
+  .digest('hex').slice(0, 10);
 // Aperçu de relecture : e-mail pré-rempli « Relecture du site » (page, texte concerné, correction proposée)
 const relectureHref = url => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Relecture du site')}&body=${encodeURIComponent(`Page : ${SITE}${url}\nTexte concerné : \nCorrection ou information proposée : \n`)}`;
 const pages = [];
@@ -811,20 +817,29 @@ function discDesc(d) {
   if (d.a_confirmer) aConfirmer(`${d.court || d.nom} : ${d.a_confirmer} (à valider par le bureau)`);
   return `<p>${esc(d.description)}</p>`;
 }
+// Séance (data/club.json « seance », source unique) : durée du trajet, sortie des archers, autorisation parentale
+const SEANCE = CLUB.seance || {};
+const DUREE_TRAJET = +SEANCE.duree_trajet_minutes > 0 ? `Le trajet dure environ ${+SEANCE.duree_trajet_minutes} minute${+SEANCE.duree_trajet_minutes > 1 ? 's' : ''} à pied.` : '';
+const AGE_SORTIE = +SEANCE.age_sortie_seul > 0 ? +SEANCE.age_sortie_seul : 0;
+const AUTORISATION_SORTIE = AGE_SORTIE > 0 && SEANCE.autorisation_parentale_moins_de_15_ans === true;
+// Avertissement non bloquant : un changement d'âge décidé par le bureau ne doit pas casser le build
+if (AGE_SORTIE && AGE_SORTIE !== 15) warnings.push(`data/club.json : seance.age_sortie_seul vaut ${AGE_SORTIE} alors que le champ « autorisation_parentale_moins_de_15_ans » parle de 15 ans : vérifier et mettre les deux en accord (le texte affiché utilise ${AGE_SORTIE} ans)`);
+const SORTIE_TEXTE = AUTORISATION_SORTIE ? `Les archers de moins de ${AGE_SORTIE} ans ne peuvent repartir seuls que si leurs parents ont signé une autorisation ; sinon, ils attendent leurs parents au local. À partir de ${AGE_SORTIE} ans, les archers peuvent repartir seuls.` : '';
+const DOC_AUTORISATION_SORTIE = AUTORISATION_SORTIE ? `Autorisation parentale de sortie, pour les archers de moins de ${AGE_SORTIE} ans qui repartent seuls` : '';
 function seanceSteps() {
-  const S = CLUB.seance;
+  const S = SEANCE;
   const step = (n, title, inner) => `<li class="step"><span class="step-n" aria-hidden="true">${n}</span><div><h3>${title}</h3>${inner}</div></li>`;
   return `<ol class="steps plain">
   ${step(1, `Rendez-vous au local, ${HOR.avance_rdv_minutes} minutes avant`, `<p>Les archers arrivent au local de la Compagnie, au Stade Roger Caltot, ${HOR.avance_rdv_minutes} minutes avant l'heure d'entraînement indiquée dans les horaires.</p>
-    ${opt(CLUB.local.entree, 'entree_local')}
+    ${opt(S.acces_local, 'acces_local')}
     <p><a class="btn btn-ghost btn-sm" href="${esc(CLUB.local.itineraire)}" rel="noopener">${I.route}<span>Itinéraire vers le local</span></a></p>`)}
   ${step(2, 'Récupération du matériel', `<p>Chacun récupère son arc, ses flèches et ses protections.</p>`)}
   ${step(3, 'Trajet vers le gymnase', `${opt(S.trajet_local_gymnase, 'trajet')}
-    ${opt(S.duree_trajet ? `Durée du trajet : ${S.duree_trajet}.` : '', 'duree_trajet')}
+    ${opt(DUREE_TRAJET, 'duree_trajet')}
     <p><a class="btn btn-ghost btn-sm" href="${esc(CLUB.gymnase.itineraire)}" rel="noopener">${I.route}<span>Itinéraire vers le gymnase</span></a></p>`)}
-  ${step(4, 'Entraînement', `<p>L'entraînement se déroule au gymnase, aux horaires indiqués.</p>
+  ${step(4, 'Entraînement et retour', `<p>L'entraînement se déroule au gymnase, aux horaires indiqués.</p>
     ${opt(S.retour_materiel, 'retour_materiel')}
-    ${opt(S.depart_seul, 'depart_seul')}`)}
+    ${opt(SORTIE_TEXTE, 'depart_seul')}`)}
 </ol>`;
 }
 function podiumList(r, max = 99) {
@@ -1125,7 +1140,7 @@ page({
     </section>
     <section id="installations"><h2>Nos installations</h2>
       <p>La Compagnie dispose d'un <strong>local au Stade Roger Caltot</strong> (Parc de la Mairie, avenue de Sévigné), où sont rangés les arcs, les flèches et les protections. Les entraînements ont lieu au <strong>gymnase Paul-Vaillant-Couturier</strong>, allée Maurice Audin.</p>
-      ${opt(CLUB.local.entree, 'entree_local')}
+      ${opt(SEANCE.acces_local, 'acces_local')}
     </section>
     <section id="acces"><h2>Plan d'accès</h2>
       <div class="grid grid-2">${placeCard(CLUB.local, { title: 'Le local de la Compagnie' })}${placeCard(CLUB.gymnase, { title: "Le gymnase d'entraînement" })}</div>
@@ -1179,7 +1194,7 @@ function audiencePage({ url, title, desc, intro, extra }) {
     ${horairesTable()}
     <h2>Le matériel</h2>
     <p>Avant chaque séance, les archers récupèrent au local de la Compagnie leur arc, leurs flèches et leurs protections.</p>
-    <dl class="defs">${row('Prêt du matériel', IN.pret_materiel, 'pret_materiel')}${row('Tenue', IN.tenue, 'tenue')}${row('T-shirt de remplacement', IN.prix_tshirt_remplacement, 'prix_tshirt')}</dl>
+    <dl class="defs">${row('Prêt du matériel', IN.pret_materiel, 'pret_materiel')}${row('Tenue', IN.tenue, 'tenue')}</dl>
     <h2>Comment se passe une séance</h2>
     ${seanceSteps()}
   </div>
@@ -1200,8 +1215,8 @@ audiencePage({
   extra: () => `<h2>À partir de quel âge ?</h2>
     <dl class="defs">${row('Âge minimum', CLUB.inscription.age_minimum, 'age_minimum')}</dl>
     <h2>Après l'entraînement</h2>
-    ${opt(CLUB.seance.retour_materiel, 'retour_materiel')}
-    ${opt(CLUB.seance.depart_seul, 'depart_seul')}
+    ${opt(SEANCE.retour_materiel, 'retour_materiel')}
+    ${opt(SORTIE_TEXTE, 'depart_seul')}
     <h2>Loisir et compétition</h2>
     <p>Les archers de 1ère et de 2ème année de la Compagnie participent au <a href="${U('/competitions/bal-des-debutants/')}">Bal des débutants</a> de Seine-Saint-Denis. Les jeunes peuvent ensuite s'engager dans les championnats départementaux, régionaux et nationaux de leur catégorie.</p>
     <p><a class="link" href="${U('/competitions/')}">Voir les résultats ${I.arrow}</a></p>`,
@@ -1285,8 +1300,6 @@ const tarifsSection = `<section id="tarifs"><h2>Tarifs, saison ${esc(TARIFS.sais
         ${rowHtml('Kit initiation', `${eur(TARIFS.kit_initiation.prix)} (${esc(TARIFS.kit_initiation.contenu)} ; ${esc(TARIFS.kit_initiation.quand)})`)}
         ${deuxiemeConfirmee ? rowHtml(esc(TARIFS.arc_competition.libelle), eur(TARIFS.arc_competition.prix)) : ''}
         ${rowHtml('Réduction famille', reductionHtml)}
-        ${row('T-shirt de remplacement', INS.prix_tshirt_remplacement, 'prix_tshirt')}
-        ${row('Moyens de paiement', INS.moyens_paiement, 'moyens_paiement')}
       </dl>
     </section>`;
 
@@ -1310,6 +1323,16 @@ const essaiSection = `<section id="essai" class="card highlight"><h2>${esc(essai
       <p>${essaiBtn('btn btn-cta', U(ESSAI_CONTACT))}</p>
     </section>`;
 
+// Documents d'inscription : autorisation parentale de sortie (data/club.json « seance ») + reste de la liste à compléter.
+// Le modèle de la feuille reste [À COMPLÉTER] ; les feuilles signées ne sont jamais publiées.
+const docsItems = [INS.documents, DOC_AUTORISATION_SORTIE].map(d => String(d || '').trim()).filter(Boolean);
+const docsHtml = () => {
+  const todosDocs = [INS.documents ? '' : tbd('documents'), DOC_AUTORISATION_SORTIE && !String(INS.modele_autorisation_sortie || '').trim() ? tbd('modele_autorisation_sortie') : ''].filter(Boolean);
+  const items = [...docsItems.map(esc), ...todosDocs];
+  return items.length ? `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>` : '';
+};
+// Données structurées : seulement une liste complète (sinon l'autorisation de sortie paraîtrait être le seul document)
+const docsTexte = String(INS.documents || '').trim() ? `${docsItems.join(' ; ')}.` : '';
 // ---------- Questions fréquentes : { q, text (texte simple repris dans les données structurées ; vide = absent), html (vide = non affichée) }
 const faq = (q, text, html) => ({ q, text: text || '', html: html === undefined ? (text ? `<p>${esc(text)}</p>` : '') : html });
 const quandTexte = `En ${essaiQuand}. ${essaiSession(false)} (début du tir au gymnase), avec ${essaiRdv()}. L'offre est saisonnière, pas permanente.`;
@@ -1319,16 +1342,16 @@ const FAQ = [
   ESSAI.inscription_prealable
     ? faq("Faut-il s'inscrire pour l'essai ?", `${ESSAI.inscription_prealable}${ESSAI.places_limitees === false ? " Il n'y a pas de limite de places." : ''}`)
     : faq("Faut-il s'inscrire pour l'essai ?", '', PROD ? '' : `${ESSAI.places_limitees === false ? "<p>Il n'y a pas de limite de places.</p>" : ''}${opt('', 'essai_inscription')}`),
-  faq("Comment m'inscrire après l'essai ?", INS.apres_essai, `<p>${esc(INS.apres_essai)}</p>${opt(INS.documents ? `Documents à apporter : ${INS.documents}` : '', 'documents')}${opt(INS.moyens_paiement ? `Moyens de paiement : ${INS.moyens_paiement}` : '', 'moyens_paiement')}`),
+  faq("Comment m'inscrire après l'essai ?", INS.apres_essai, `<p>${esc(INS.apres_essai)}</p>${docsItems.length ? `<p>Documents à apporter :</p>${docsHtml()}` : opt('', 'documents')}`),
   faq('À partir de quel âge ?', INS.age_minimum ? `À partir de ${INS.age_minimum}.` : '', INS.age_minimum ? undefined : opt('', 'age_minimum')),
-  faq('Quelle tenue ?', [INS.tenue, INS.pret_materiel].filter(Boolean).join(' '), INS.tenue ? `<p>${esc([INS.tenue, INS.pret_materiel].filter(Boolean).join(' '))}</p>${opt(INS.prix_tshirt_remplacement ? `Prix du t-shirt de remplacement : ${INS.prix_tshirt_remplacement}` : '', 'prix_tshirt')}` : opt('', 'tenue')),
+  faq('Quelle tenue ?', [INS.tenue, INS.pret_materiel].filter(Boolean).join(' '), INS.tenue ? `<p>${esc([INS.tenue, INS.pret_materiel].filter(Boolean).join(' '))}</p>` : opt('', 'tenue')),
   faq('Puis-je rejoindre la Compagnie en cours d\'année ?', INS.rejoindre_en_cours_annee ? `Oui : ${lcFirst(INS.rejoindre_en_cours_annee)}` : '', INS.rejoindre_en_cours_annee ? undefined : opt('', 'essai_en_cours_annee')),
   faq('Combien ça coûte ?', coutTexte, `<p>${esc(coutTexte).replace('la section Tarifs', `la section <a href="#tarifs">Tarifs</a>`)}</p>${TARIFS.prochaine_saison && TARIFS.prochaine_saison.confirme === false ? blocIncertain(esc(TARIFS.prochaine_saison.texte), 'tarifs de la saison 2027-2028 communiqués à la rentrée') : ''}`),
   faq('Y a-t-il une réduction famille ?', RF.montant ? `Oui : ${RF.libelle}.` : '', RF.montant ? `<p>Oui : ${reductionHtml.replace(/^./, ch => ch.toLowerCase())}.</p>` : ''),
   faq("Que comprend l'inscription ?", `${ucFirst(comprisTexte)}.`, `<ul>${compris}</ul>`),
   faq('Où ont lieu les entraînements ?', "Les archers se retrouvent d'abord au local de la Compagnie (Stade Roger Caltot, Parc de la Mairie, avenue de Sévigné) pour récupérer le matériel, puis rejoignent à pied le gymnase Paul-Vaillant-Couturier, allée Maurice Audin, à Clichy-sous-Bois."),
   faq('Faut-il acheter son matériel ?', `${INS.pret_materiel} La 1ère année, le kit initiation (${TARIFS.kit_initiation.contenu}) fait partie du total de la 1ère année.`),
-  faq('Quels documents fournir ?', INS.documents, INS.documents ? undefined : opt('', 'documents')),
+  faq('Quels documents fournir ?', docsTexte, docsItems.length ? docsHtml() : opt('', 'documents')),
 ];
 page({
   url: '/nous-rejoindre/',
@@ -1345,7 +1368,7 @@ page({
     ${tarifsSection}
     <section id="inscription"><h2>Inscription et documents</h2>
       <p>${esc(INS.apres_essai)}</p>
-      <dl class="defs">${row("Rejoindre en cours d'année", INS.rejoindre_en_cours_annee, 'essai_en_cours_annee')}${row("Période d'inscription", INS.periode, 'periode')}${row('Documents à apporter', INS.documents, 'documents')}${row('Moyens de paiement', INS.moyens_paiement, 'moyens_paiement')}${row('Dates de la saison', INS.dates_saison, 'dates_saison')}${row("Autorisation de droit à l'image (parents)", INS.autorisation_droit_image, 'droit_image')}</dl>
+      <dl class="defs">${row("Rejoindre en cours d'année", INS.rejoindre_en_cours_annee, 'essai_en_cours_annee')}${row("Période d'inscription", INS.periode, 'periode')}${docsItems.length ? rowHtml('Documents à apporter', docsHtml()) : row('Documents à apporter', INS.documents, 'documents')}${row('Dates de la saison', INS.dates_saison, 'dates_saison')}${row("Autorisation de droit à l'image (parents)", INS.autorisation_droit_image, 'droit_image')}</dl>
       <p>Pour toute question : ${mailA()}.</p>
     </section>
     ${essaiSection}

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Audit Playwright du site généré (docs/) : captures desktop / tablette / mobile, liens, débordements,
-// erreurs console, images sans alt, titres. Nécessite tools/node_modules (playwright-core) et Microsoft Edge.
+// erreurs console, images sans alt, titres. Nécessite tools/node_modules (playwright-core) et Google Chrome (sinon
+// Microsoft Edge ; AUDIT_NAVIGATEUR=chrome|edge pour forcer, voir tools/lib/navigateur.js).
 // Usage : node tools/serve.js (dans un autre terminal), puis node tools/audit.js [dossier de sortie]
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { chromium } = require('playwright-core');
+const { lancerNavigateur } = require('./lib/navigateur');
 const BASE = 'http://127.0.0.1:' + (process.env.PORT || 8080);
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, '..', 'references', 'audit-apres'));
 const SHOTS = ['/', '/la-compagnie/', '/pratiquer/', '/pratiquer/enfants/', '/nous-rejoindre/', '/competitions/', '/competitions/2025-2026/', '/competitions/bal-des-debutants/', '/competitions/palmares/', '/actualites/', '/actualites/2026/tae-aulnay/', '/actualites/2026/bal-des-debutants/', '/actualites/2026/', '/pratiquer/histoire-du-tir-a-l-arc/', '/actualites/agenda/', '/contact/', '/mentions-legales/', '/confidentialite/'];
@@ -127,7 +129,7 @@ async function testerVisionneuse(page, name, touch, OUTV, ko) {
         }
         return acc;
       })(DOCS).map(u => u.replace(/^\/\/$/, '/'));
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await lancerNavigateur(chromium);
   const problems = []; const internal = new Set(); const external = new Set(); const stats = {};
   // Tests BLOQUANTS (code de sortie 1) : blason présent et affiché, images servies, visionneuse photo accessible
   const logoProblems = []; const logoUrls = new Set(); const images = new Set(); const lbProblems = []; const lbOk = [];
