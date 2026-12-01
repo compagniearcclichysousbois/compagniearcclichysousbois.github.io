@@ -1,0 +1,459 @@
+{
+  "valide": false,
+  "relecture": true,
+  "banniere": "Page en relecture : merci de signaler toute erreur à compagniearcclichysousbois@gmail.com",
+  "titre": "Histoire du tir à l'arc",
+  "description": "L'histoire du tir à l'arc, des premiers arcs préhistoriques aux Jeux olympiques, en passant par l'Antiquité, le Moyen Âge et les compagnies d'arc.",
+  "chapo": "Arme de chasse, arme de guerre, jeu de compagnie puis sport olympique : l'arc accompagne l'humanité depuis des millénaires. Voici les grandes étapes de son histoire, vérifiées auprès de musées, d'encyclopédies et d'institutions.",
+  "date_redaction": "2026-12-01",
+  "frise": [
+    {
+      "date": "vers 7000 av. J.-C.",
+      "libelle": "Arcs d'orme de Holmegård (Danemark)",
+      "ancre": "origines"
+    },
+    {
+      "date": "vers 3300 à 3100 av. J.-C.",
+      "libelle": "Ötzi et son arc d'if inachevé",
+      "ancre": "origines"
+    },
+    {
+      "date": "vers 1550 à 1400 av. J.-C.",
+      "libelle": "Arcs composites en Égypte",
+      "ancre": "antiquite"
+    },
+    {
+      "date": "522 à 486 av. J.-C.",
+      "libelle": "Darius Ier, frise des archers de Suse",
+      "ancre": "antiquite"
+    },
+    {
+      "date": "1066",
+      "libelle": "Bataille d'Hastings",
+      "ancre": "moyen-age"
+    },
+    {
+      "date": "1346",
+      "libelle": "Bataille de Crécy",
+      "ancre": "moyen-age"
+    },
+    {
+      "date": "1415",
+      "libelle": "Bataille d'Azincourt",
+      "ancre": "moyen-age"
+    },
+    {
+      "date": "1448",
+      "libelle": "Création des francs-archers",
+      "ancre": "moyen-age"
+    },
+    {
+      "date": "Révolution",
+      "libelle": "Dissolution des compagnies d'arc",
+      "ancre": "saint-sebastien"
+    },
+    {
+      "date": "1899",
+      "libelle": "Fédération des compagnies d'arc de l'Île-de-France",
+      "ancre": "sport"
+    },
+    {
+      "date": "1900",
+      "libelle": "Premiers Jeux olympiques avec tir à l'arc",
+      "ancre": "sport"
+    },
+    {
+      "date": "1928",
+      "libelle": "Naissance de la FFTA",
+      "ancre": "sport"
+    },
+    {
+      "date": "1931",
+      "libelle": "Fondation de la FITA (World Archery)",
+      "ancre": "sport"
+    },
+    {
+      "date": "1972",
+      "libelle": "Retour aux Jeux olympiques, or paralympique français par équipe",
+      "ancre": "sport"
+    }
+  ],
+  "sections": [
+    {
+      "id": "origines",
+      "titre": "Aux origines de l'arc",
+      "paragraphes": [
+        {
+          "texte": "Personne ne sait exactement quand l'arc a été inventé. Le bois se conserve mal, et les plus vieux témoignages sont souvent des pointes de pierre dont l'usage reste discuté. Les arcs eux-mêmes n'apparaissent qu'à partir du moment où un sol humide, une tourbière par exemple, les a protégés.",
+          "sources": []
+        },
+        {
+          "texte": "Au Danemark, dans la tourbière de Holmegård, les archéologues ont retrouvé les restes de cinq arcs datés d'environ 7000 avant notre ère. Ils sont taillés dans un fin tronc d'orme, car l'if ne poussait pas encore dans la région. Le Musée national du Danemark les compte parmi les plus anciens et les mieux conservés d'Europe.",
+          "sources": [
+            "natmus_holmegaard"
+          ]
+        },
+        {
+          "texte": "Il y a plus de 5 000 ans, un homme meurt sur un glacier des Alpes, dans le val de Schnals. Retrouvé en 1991, Ötzi vivait au début de l'âge du cuivre, entre 3300 et 3100 avant notre ère. Il portait un bâton d'if de 1,82 m qu'il était en train de transformer en arc, ainsi qu'un carquois avec des flèches et des hampes. Sa corde d'arc est la plus ancienne connue entièrement conservée. L'homme et son équipement sont exposés au musée d'archéologie du Tyrol du Sud, à Bolzano.",
+          "sources": [
+            "iceman_equipement",
+            "iceman_presse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antiquite",
+      "titre": "L'Antiquité",
+      "paragraphes": [
+        {
+          "texte": "En Égypte, l'arc sert à la guerre comme à la chasse. Le Metropolitan Museum de New York conserve un fragment d'arc composite trouvé à Thèbes et daté d'environ 1550 à 1400 avant notre ère : il associe le bois et la corne. Un petit scarabée du même musée montre le pharaon Séthi II tirant à l'arc sur son char.",
+          "sources": [
+            "met_arc_composite",
+            "met_seti"
+          ],
+          "image": "egypte-arc-composite"
+        },
+        {
+          "texte": "En Perse, des archers sont représentés sur la frise en briques à glaçure du palais de Darius Ier à Suse, exposée au musée du Louvre. Le roi lui-même apparaît en archer sur la darique, la pièce d'or qui porte son nom.",
+          "sources": [
+            "louvre_frise",
+            "bm_darique"
+          ],
+          "image": "perse-frise-archers"
+        },
+        {
+          "texte": "",
+          "sources": [],
+          "image": "perse-darique"
+        },
+        {
+          "texte": "Chez les Grecs, l'arc tient une place dans les poèmes d'Homère. Dans l'Iliade, Achille organise des jeux funéraires en l'honneur de son ami Patrocle, avec une épreuve de tir : la cible est une colombe attachée par une cordelette au mât d'un navire. Dans l'Odyssée, Pénélope promet sa main à celui des prétendants qui tendra le plus facilement l'arc d'Ulysse et fera passer sa flèche à travers douze haches.",
+          "sources": [
+            "perseus_iliade",
+            "perseus_odyssee"
+          ]
+        },
+        {
+          "texte": "L'armée romaine recrute dans les provinces des troupes auxiliaires aux savoir-faire particuliers, comme le tir à l'arc. Sur le mur d'Hadrien, au nord de la Bretagne romaine, des archers venus de Hama, en Syrie, sont attestés au fort de Housesteads, avec leur arc recourbé.",
+          "sources": [
+            "eh_birdoswald"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mythes",
+      "titre": "Mythes et légendes",
+      "paragraphes": [
+        {
+          "texte": "Dans la mythologie grecque, le centaure Chiron est blessé par accident par une flèche d'Héraclès, empoisonnée par le sang de l'Hydre de Lerne. Selon le mythe, Zeus le place ensuite parmi les étoiles : il devient la constellation du Sagittaire.",
+          "sources": [
+            "larousse_chiron"
+          ]
+        },
+        {
+          "texte": "Artémis, que les Romains appellent Diane, est la déesse de la chasse. Ses attributs sont l'arc, le carquois, les flèches et la biche.",
+          "sources": [
+            "larousse_artemis"
+          ],
+          "image": "mythologie-diane"
+        },
+        {
+          "texte": "Héraclès (Hercule chez les Romains) trempe ses flèches dans le fiel de l'Hydre de Lerne pour les rendre mortelles. Selon une version du mythe, il s'en sert contre les oiseaux du lac Stymphale. À sa mort, son arc et ses flèches reviennent à Philoctète.",
+          "sources": [
+            "larousse_heracles"
+          ]
+        },
+        {
+          "texte": "Robin des Bois appartient à la légende anglaise. Les plus anciens récits conservés sont des ballades du XVe siècle, dont « Robin Hood and the Monk », datée des environs de 1450. Les chercheurs n'ont jamais pu établir que le célèbre archer de la forêt ait réellement existé.",
+          "sources": [
+            "rochester_robin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moyen-age",
+      "titre": "Le Moyen Âge",
+      "paragraphes": [
+        {
+          "texte": "Le 14 octobre 1066, à la bataille d'Hastings, Guillaume de Normandie place en première ligne ses fantassins armés d'arcs et d'arbalètes. La tapisserie de Bayeux, qui raconte la conquête de l'Angleterre, montre les archers aux côtés des cavaliers normands.",
+          "sources": [
+            "bayeux"
+          ],
+          "image": "moyen-age-bayeux"
+        },
+        {
+          "texte": "Pendant la guerre de Cent Ans, l'armée anglaise inflige de lourdes défaites à la chevalerie française : à Crécy, le 26 août 1346, à Poitiers en 1356, où le roi Jean le Bon est fait prisonnier, puis à Azincourt, le 25 octobre 1415.",
+          "sources": [
+            "larousse_cent_ans",
+            "larousse_chevalerie"
+          ],
+          "image": "moyen-age-crecy"
+        },
+        {
+          "texte": "On connaît bien les arcs longs anglais grâce à l'épave de la Mary Rose, navire de guerre anglais. On y a retrouvé 172 arcs longs, taillés chacun dans une seule pièce d'if, plus de 2 000 flèches complètes et des protège-bras, aujourd'hui conservés au musée de la Mary Rose, à Portsmouth.",
+          "sources": [
+            "maryrose"
+          ]
+        },
+        {
+          "texte": "En France, Charles VII crée en 1448 les francs-archers, première troupe régulière d'infanterie française.",
+          "sources": [
+            "larousse_archer",
+            "larousse_valois"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-sebastien",
+      "titre": "Saint Sébastien et les compagnies d'arc",
+      "paragraphes": [
+        {
+          "texte": "Saint Sébastien, martyr chrétien, est le patron des archers. Il est fêté le 20 janvier, et beaucoup de compagnies d'arc organisent encore à cette date un tir en son honneur.",
+          "sources": [
+            "nominis_patrons",
+            "pci_beursault"
+          ]
+        },
+        {
+          "texte": "Les compagnies d'arc sont nées dans les villes. Dès le XIIe siècle, les bourgeois s'organisent en milices de quartier chargées de la sécurité. L'arc étant l'arme de trait la plus efficace, ils s'y entraînent chaque dimanche, et les villes leur accordent des exemptions d'impôts pour les y encourager. Avec l'arrivée des armes à feu, ce rôle militaire s'efface à la fin du XVIIe siècle. L'entraînement devient un « noble jeu », pratiqué à l'arc, à l'arbalète ou à l'arquebuse.",
+          "sources": [
+            "pci_beursault"
+          ]
+        },
+        {
+          "texte": "Selon une tradition répandue chez les archers, la première compagnie serait née à Soissons pour garder des reliques de saint Sébastien. La fiche du ministère de la Culture sur le tir beursault précise que cet épisode n'est pas attesté par l'histoire.",
+          "sources": [
+            "pci_beursault"
+          ]
+        },
+        {
+          "texte": "Les compagnies voisines se mesurent dans des concours appelés « prix ». Au XVIIIe siècle, des « prix généraux » réunissent des tireurs venus de tout le royaume. La Révolution met fin à ces rassemblements : assimilées aux corporations, les compagnies d'arc sont dissoutes. Elles commencent à se reformer sous le Premier Empire et se multiplient au XIXe siècle, où le tir à l'arc traditionnel devient une pratique populaire.",
+          "sources": [
+            "pci_bouquet",
+            "pci_beursault"
+          ]
+        },
+        {
+          "texte": "Chaque année, un Bouquet provincial réunit les compagnies dans une ville différente, avec défilé et concours. Au début des années 2010, ces fêtes rassemblaient près de 300 compagnies. Les compagnies voisines sont regroupées en « rondes », appelées « familles » en Île-de-France, un découpage hérité de l'Ancien Régime.",
+          "sources": [
+            "pci_bouquet",
+            "pci_beursault"
+          ]
+        },
+        {
+          "texte": "La pratique propre à ces compagnies est le tir beursault, inscrit à l'inventaire du patrimoine culturel immatériel en France. On tire dans un « jeu d'arc » entre deux buttes placées à 50 mètres l'une de l'autre, la butte d'attaque et la butte maîtresse. Le jeu compte trois allées, dont l'allée centrale, dite « allée du roi », que l'on n'emprunte qu'en de très rares occasions. L'archer tire une flèche vers une butte, rejoint l'autre par l'allée des chevaliers, puis tire en sens inverse : cet aller-retour s'appelle une « halte ».",
+          "sources": [
+            "pci_beursault"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "titre": "Le tir à l'arc devenu sport",
+      "paragraphes": [
+        {
+          "texte": "En 1899, des compagnies fondent la Fédération des compagnies d'arc de l'Île-de-France. Elle devient en 1911 la Fédération des compagnies d'arc de France, puis prend en 1928 le nom de Fédération française de tir à l'arc (FFTA).",
+          "sources": [
+            "pci_beursault",
+            "pci_bouquet"
+          ]
+        },
+        {
+          "texte": "Le tir à l'arc figure au programme des Jeux olympiques en 1900, 1904, 1908 et 1920. En 1904, il fait partie des premiers sports à proposer des épreuves féminines. Les règles varient alors d'un pays à l'autre, et le tir à l'arc quitte le programme.",
+          "sources": [
+            "wa_olympique"
+          ]
+        },
+        {
+          "texte": "En 1931, sept pays fondent à Lwów, alors en Pologne (aujourd'hui Lviv, en Ukraine), la Fédération internationale de tir à l'arc (FITA), devenue World Archery. Un de ses buts est de faire revenir le tir à l'arc aux Jeux olympiques. C'est chose faite à Munich en 1972. Les épreuves par équipe apparaissent en 1988.",
+          "sources": [
+            "world_archery",
+            "wa_olympique"
+          ]
+        },
+        {
+          "texte": "Le tir à l'arc est aussi présent aux Jeux paralympiques. À Heidelberg, en 1972, l'équipe de France remporte la médaille d'or du « short western round » par équipe, devant les États-Unis et l'Allemagne de l'Ouest.",
+          "sources": [
+            "ipc_1972"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monde",
+      "titre": "Dans le monde",
+      "paragraphes": [
+        {
+          "texte": "En Chine, Confucius (VIe et Ve siècles avant notre ère) met en avant les « six arts » d'un homme bien éduqué : les rites, la musique, le tir à l'arc, la conduite des chars, l'écriture et le calcul.",
+          "sources": [
+            "stanford_confucius"
+          ]
+        },
+        {
+          "texte": "Au Japon, à l'époque d'Edo, des concours de tir appelés tōshiya se déroulent le long de la galerie de temples. À Edo (l'actuelle Tokyo), la salle Sanjūsangen-dō, construite sur le modèle du temple du même nom à Kyoto, en accueille de 1646 à 1852.",
+          "sources": [
+            "tokyo_bibliotheque"
+          ],
+          "image": "japon-sanjusangendo"
+        },
+        {
+          "texte": "En Amérique du Nord, l'arc est l'arme de chasse des peuples des Grandes Plaines. Dans les années 1830, le peintre George Catlin les représente poursuivant le bison à cheval, avec l'arc et la lance ; ses tableaux sont conservés au Smithsonian American Art Museum, à Washington.",
+          "sources": [
+            "saam_catlin"
+          ],
+          "image": "plaines-chasse-bison"
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "id": "la-compagnie",
+    "titre": "Et la Compagnie d'Arc de Clichy-sous-Bois ?",
+    "texte": "La Compagnie d'Arc de Clichy-sous-Bois s'inscrit dans cette tradition des compagnies d'arc. Son histoire est racontée sur la page La Compagnie.",
+    "lien": {
+      "texte": "Découvrir la Compagnie",
+      "url": "/la-compagnie/"
+    },
+    "bouton": {
+      "texte": "Venir nous rencontrer",
+      "url": "/nous-rejoindre/"
+    }
+  },
+  "sources": {
+    "iceman_equipement": {
+      "titre": "Musée d'archéologie du Haut-Adige (Bolzano), équipement d'Ötzi",
+      "url": "https://www.iceman.it/en/oetzi/equipment"
+    },
+    "iceman_presse": {
+      "titre": "Musée d'archéologie du Tyrol du Sud (Bolzano), dossier de presse",
+      "url": "https://www.iceman.it/press-kit/SMA-press-kit-EN.pdf"
+    },
+    "natmus_holmegaard": {
+      "titre": "Musée national du Danemark, « The world's oldest bows »",
+      "url": "https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-mesolithic-period/the-stone-age-hunters-bow-and-arrow/the-worlds-oldest-bows/"
+    },
+    "met_arc_composite": {
+      "titre": "Metropolitan Museum of Art, fragment d'arc composite (25.3.304), Thèbes, vers 1550 à 1400 av. J.-C.",
+      "url": "https://www.metmuseum.org/art/collection/search/555921"
+    },
+    "met_seti": {
+      "titre": "Metropolitan Museum of Art, scarabée de Séthi II tirant à l'arc sur son char (26.7.236)",
+      "url": "https://www.metmuseum.org/art/collection/search/549276"
+    },
+    "louvre_frise": {
+      "titre": "Musée du Louvre, Frise des archers, palais de Darius Ier à Suse",
+      "url": "https://collections.louvre.fr/en/ark:/53355/cl010170854"
+    },
+    "bm_darique": {
+      "titre": "British Museum, guide de la galerie de la monnaie (salle 68) : la darique",
+      "url": "https://www.britishmuseum.org/sites/default/files/2021-05/Money_Gallery_LPG_2020_Room_68.pdf"
+    },
+    "perseus_iliade": {
+      "titre": "Homère, Iliade, chant XXIII, vers 850 à 858 (Perseus Digital Library, Tufts University)",
+      "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus%3Atext%3A1999.01.0134%3Abook%3D23%3Acard%3D850"
+    },
+    "perseus_odyssee": {
+      "titre": "Homère, Odyssée, chant XXI, vers 42 à 79 (Perseus Digital Library, Tufts University)",
+      "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus%3Atext%3A1999.01.0136%3Abook%3D21%3Acard%3D42"
+    },
+    "larousse_chiron": {
+      "titre": "Larousse, mythologie : Chiron",
+      "url": "https://www.larousse.fr/encyclopedie/mythologie/Chiron/189277"
+    },
+    "larousse_artemis": {
+      "titre": "Larousse, mythologie : Artémis",
+      "url": "https://www.larousse.fr/encyclopedie/mythologie/Art%C3%A9mis/189049"
+    },
+    "larousse_heracles": {
+      "titre": "Larousse, mythologie : Héraclès",
+      "url": "https://www.larousse.fr/encyclopedie/mythologie/H%C3%A9racl%C3%A8s/189808"
+    },
+    "rochester_robin": {
+      "titre": "University of Rochester, The Robin Hood Project",
+      "url": "https://d.lib.rochester.edu/robin-hood/theme/robin-hood.html"
+    },
+    "bayeux": {
+      "titre": "Musée de la Tapisserie de Bayeux, « The Battle of Hastings »",
+      "url": "https://www.bayeuxmuseum.com/en/the-bayeux-tapestry/discover-the-bayeux-tapestry/the_battle_of_hastings/"
+    },
+    "maryrose": {
+      "titre": "Mary Rose Museum (Portsmouth), « Archery and longbows on the Mary Rose »",
+      "url": "https://maryrose.org/discover/collections/the-weaponry-of-the-mary-rose/longbows-and-arrows/"
+    },
+    "larousse_cent_ans": {
+      "titre": "Larousse, encyclopédie : guerre de Cent Ans",
+      "url": "https://www.larousse.fr/encyclopedie/divers/guerre_de_Cent_Ans/112327"
+    },
+    "larousse_chevalerie": {
+      "titre": "Larousse, encyclopédie : chevalerie",
+      "url": "https://www.larousse.fr/encyclopedie/divers/chevalerie/33215"
+    },
+    "larousse_archer": {
+      "titre": "Larousse, dictionnaire : archer (francs-archers, 1448)",
+      "url": "https://www.larousse.fr/dictionnaires/francais/archer/5028"
+    },
+    "larousse_valois": {
+      "titre": "Larousse, encyclopédie : Valois (ordonnance de 1448)",
+      "url": "https://www.larousse.fr/encyclopedie/groupe-personnage/Valois/148152"
+    },
+    "nominis_patrons": {
+      "titre": "Nominis (Conférence des évêques de France), saints patrons des professions",
+      "url": "https://nominis.cef.fr/contenus/saint/patron.html"
+    },
+    "pci_beursault": {
+      "titre": "Ministère de la Culture, inventaire du patrimoine culturel immatériel : « Le tir beursault, pratique traditionnelle du tir à l'arc »",
+      "url": "https://www.culture.gouv.fr/Media/Thematiques/Patrimoine-culturel-immateriel/Files/Fiches-inventaire-du-PCI/Le-tir-beursault"
+    },
+    "pci_bouquet": {
+      "titre": "Ministère de la Culture, inventaire du patrimoine culturel immatériel : « Le bouquet provincial des archers »",
+      "url": "https://www.culture.gouv.fr/Media/Thematiques/Patrimoine-culturel-immateriel/Files/Fiches-inventaire-du-PCI/Le-bouquet-provincial-des-archers"
+    },
+    "world_archery": {
+      "titre": "World Archery, histoire de la fédération",
+      "url": "https://www.worldarchery.sport/about-us/organisation/history"
+    },
+    "ipc_1972": {
+      "titre": "Comité international paralympique, Heidelberg 1972, tir à l'arc, short western round par équipe",
+      "url": "https://www.paralympic.org/heidelberg-1972/results/archery/men-s-short-western-round-team-open"
+    },
+    "stanford_confucius": {
+      "titre": "Stanford Encyclopedia of Philosophy, Confucius",
+      "url": "https://plato.stanford.edu/archives/sum2019/entries/confucius/"
+    },
+    "eh_birdoswald": {
+      "titre": "English Heritage, « The people of Birdoswald » (mur d'Hadrien)",
+      "url": "https://www.english-heritage.org.uk/visit/places/birdoswald-roman-fort-hadrians-wall/history-and-stories/the-people-of-birdsowald/"
+    },
+    "wa_olympique": {
+      "titre": "World Archery, « Archery at the Olympics »",
+      "url": "https://www.worldarchery.sport/sport/history/archery-olympic-games"
+    },
+    "tokyo_bibliotheque": {
+      "titre": "Bibliothèque métropolitaine de Tokyo, « Sanjūsangen-dō Hall » (Guide des lieux célèbres d'Edo)",
+      "url": "https://www.library.metro.tokyo.lg.jp/portals/0/edo/tokyo_library/english/modal/index.html?d=5679"
+    },
+    "saam_catlin": {
+      "titre": "Smithsonian American Art Museum, « Picturing the American Buffalo: George Catlin and Modern Native American Artists »",
+      "url": "https://americanart.si.edu/exhibitions/buffalo"
+    }
+  },
+  "schemas": [
+    {
+      "id": "frise-chronologique",
+      "titre": "Frise chronologique",
+      "valide": true,
+      "section": "sommaire"
+    },
+    {
+      "id": "parties-de-l-arc",
+      "titre": "Parties d'un arc classique",
+      "valide": true,
+      "section": "sport"
+    }
+  ]
+}

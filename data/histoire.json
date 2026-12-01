@@ -1,0 +1,148 @@
+{
+  "sources": {
+    "article_2022": {
+      "mention": ""
+    },
+    "ancien_site": {
+      "mention": "d'après l'ancien site de la Compagnie"
+    },
+    "statuts_2006": {
+      "mention": "d'après les statuts de la Compagnie"
+    },
+    "ipc_1972": {
+      "mention": "résultats officiels du Comité international paralympique",
+      "url": "https://www.paralympic.org/heidelberg-1972/results/archery"
+    },
+    "pci_beursault": {
+      "mention": "fiche du ministère de la Culture sur le tir beursault",
+      "url": "https://www.culture.gouv.fr/Media/Thematiques/Patrimoine-culturel-immateriel/Files/Fiches-inventaire-du-PCI/Le-tir-beursault"
+    },
+    "pci_bouquet": {
+      "mention": "fiche du ministère de la Culture sur le Bouquet provincial",
+      "url": "https://www.culture.gouv.fr/Media/Thematiques/Patrimoine-culturel-immateriel/Files/Fiches-inventaire-du-PCI/Le-bouquet-provincial-des-archers"
+    }
+  },
+  "frise": [
+    {
+      "id": "fondation",
+      "annee": 1852,
+      "texte": "Fondation de la Compagnie d'Arc.",
+      "source": "interne",
+      "valide": true,
+      "photo": "",
+      "photo_alt": "",
+      "photo_legende": "",
+      "photo_accord_personnes": false
+    },
+    {
+      "id": "local-actuel",
+      "periode": "Aujourd'hui",
+      "texte": "La Compagnie est installée {{adresse_local}}, près du Chapiteau de la Fontaine aux Images.",
+      "source": "interne",
+      "valide": true,
+      "photo": "",
+      "photo_alt": "",
+      "photo_legende": "",
+      "photo_accord_personnes": false
+    },
+    {
+      "id": "trois-fetes",
+      "periode": "Aujourd'hui",
+      "texte": "Elle fait vivre les trois grandes fêtes traditionnelles de l'archerie française : la Saint-Sébastien, l'Abat l'oiseau et le Bouquet provincial.",
+      "lien": "/la-compagnie/traditions/",
+      "source": "pci_beursault",
+      "valide": true,
+      "photo": "",
+      "photo_alt": "",
+      "photo_legende": "",
+      "photo_accord_personnes": false
+    },
+    {
+      "id": "famille-noisy-le-sec",
+      "periode": "Aujourd'hui",
+      "texte": "La Compagnie fait partie de la Famille de Noisy-le-Sec, au sein de la ligue d'Île-de-France.",
+      "source": "interne",
+      "valide": true
+    },
+    {
+      "id": "paralympiques-1972",
+      "annee": 1972,
+      "texte": "D'après les archives de la Compagnie, des archers de la Compagnie ont remporté la médaille d'or par équipe en short western aux Jeux paralympiques de Heidelberg en 1972.",
+      "source": "ipc_1972",
+      "valide": true,
+      "photo": "",
+      "photo_alt": "",
+      "photo_legende": "",
+      "photo_accord_personnes": false,
+      "photo_valide": false
+    }
+  ],
+  "traditions": [
+    {
+      "id": "saint-sebastien",
+      "titre": "La Saint-Sébastien",
+      "texte": [
+        "Saint Sébastien est le saint patron des archers. Chaque année, la Compagnie se retrouve pour le fêter autour d'un tir.",
+        "Pour l'occasion, on ne tire pas sur une cible ordinaire : les membres décorent eux-mêmes des cartes de cible, puis chacun tire dessus. C'est un moment de fête pour toute la Compagnie."
+      ],
+      "albums": [
+        "/actualites/2026/saint-sebastien/"
+      ],
+      "details": [],
+      "sources": [
+        "pci_beursault"
+      ]
+    },
+    {
+      "id": "abat-l-oiseau",
+      "titre": "L'Abat l'oiseau",
+      "texte": [
+        "Les archers tirent à tour de rôle sur un « oiseau », une petite cible placée en hauteur.",
+        "Celui qui fait tomber l'oiseau devient le Roy de la Compagnie pour l'année. Il participe ensuite au tir du Roy de la Famille, puis au tir du Roy de France."
+      ],
+      "albums": [
+        "/actualites/2026/abat-l-oiseau/",
+        "/actualites/2026/roy-de-la-famille/",
+        "/actualites/2025/tir-du-roy-de-france/",
+        "/actualites/2026/tir-du-roy-de-france/"
+      ],
+      "details": [
+        {
+          "id": "empereur",
+          "texte": "Traditionnellement, dans l'archerie, l'archer qui a été Roy trois années de suite reçoit le titre d'Empereur.",
+          "source": "pci_bouquet",
+          "valide": true
+        }
+      ],
+      "sources": [
+        "pci_beursault",
+        "pci_bouquet"
+      ]
+    },
+    {
+      "id": "bouquet-provincial",
+      "titre": "Le Bouquet provincial",
+      "texte": [
+        "Chaque année, la Compagnie participe au défilé du Bouquet provincial, avec ses archers en tenue de la Compagnie, accompagnés du porte-drapeau, du Roy, de l'Empereur et du Capitaine.",
+        "Traditionnellement, dans l'archerie, la journée du Bouquet comprend plusieurs temps :"
+      ],
+      "etapes": [
+        "les compagnies présentent leur drapeau à leur arrivée ;",
+        "le défilé en tenue dans les rues de la ville, chaque compagnie derrière son drapeau ;",
+        "la remise du vase du bouquet à la compagnie qui organise la fête ;",
+        "une messe en l'honneur des archers ;",
+        "un moment convivial près du jeu d'arc, avec la partie de vin de jardin."
+      ],
+      "etapes_source": "pci_bouquet",
+      "albums": [
+        "/actualites/2025/bouquet-provincial/",
+        "/actualites/2026/bouquet-provincial/"
+      ],
+      "details": [],
+      "sources": [
+        "pci_bouquet"
+      ]
+    }
+  ],
+  "presse": []
+}

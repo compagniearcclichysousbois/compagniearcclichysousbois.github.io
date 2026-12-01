@@ -55,14 +55,15 @@ const FLOUTEES_VOLONTAIREMENT = path.join(ROOT, 'tools', 'floutees-volontairemen
 // Le nom complet est lu dans le registre privé (work/consentements.json, champ nom_prive), jamais écrit ici.
 const INITIALE_SEULEMENT = ['Anes'];
 // Texte interdit partout dans ce qui serait commité (D2 : aucun lien ni nom de compte Facebook)
-// Les noms de compte interdits sont lus dans le fichier PRIVÉ work/sources-privees.txt (lignes « compte_interdit: … »),
+// Les noms de compte et textes interdits sont lus dans le fichier PRIVÉ work/sources-privees.txt (lignes « compte_interdit: … »
+// ou « texte_interdit: … »),
 // jamais écrits ici : ce script est commité.
 const INTERDITS_TEXTE = [/https?:\/\/([a-z]+\.)?(facebook|fb)\.com/i];
 {
   const fp = path.join(ROOT, 'work', 'sources-privees.txt');
   if (fs.existsSync(fp)) for (const l of fs.readFileSync(fp, 'utf8').split(/\r?\n/)) {
-    const m = /^compte_interdit:\s*(\S.*)$/.exec(l.trim());
-    if (m) INTERDITS_TEXTE.push(new RegExp(m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+    const m = /^(?:compte_interdit|texte_interdit):\s*(\S.*)$/.exec(l.trim());
+    if (m) INTERDITS_TEXTE.push(new RegExp('(?<![\\p{L}\\d])' + m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'iu'));
   }
 }
 
@@ -267,6 +268,53 @@ const fichiersDeRef = (racinePhotos, ref) => {
   console.log(`  ${exclusions.albums.length} album(s) non validé(s) sans photo ; photos sensibles retirées : ${exclusions.photos.flatMap(x => x.refs).join(', ') || 'aucune'}`);
   console.log(`  ${exclusions.fichiers_retires} fichier(s) image retiré(s) de la copie ; bandeau d'accueil : ${exclusions.bandeau_accueil}`);
   console.log(`  manifeste de la copie : ${exclusions.manifeste_lignes_retirees} empreinte(s) de photos exclues retirée(s)`);
+
+  /* ---------- 2 bis. Données publiques : rien de ce qui est masqué sur le site (copie seulement, jamais les sources) ---------- */
+  // Le dépôt public contient data/ : les entrées non validées (« valide » ou « confirme » à false), les propositions en
+  // attente, les remarques internes (« _aide… », « _note… ») et les noms de l'encadrement sans accord en sont retirés.
+  // Le build qui suit doit donner les mêmes pages (ces éléments n'y apparaissent déjà pas).
+  titre('Données publiques (entrées masquées retirées de la copie)');
+  {
+    const retraits = [];
+    const nettoyer = (o, ou) => {
+      if (Array.isArray(o)) return o.filter((v, i) => {
+        if (v && typeof v === 'object' && (v.valide === false || v.confirme === false)) { retraits.push(`${ou}[${i}]${v.id ? ` (${v.id})` : v.titre ? ` (${v.titre})` : ''}`); return false; }
+        return true;
+      }).map((v, i) => nettoyer(v, `${ou}[${i}]`));
+      if (o && typeof o === 'object') {
+        const r = {};
+        for (const [k, v] of Object.entries(o)) {
+          if (/^_(aide|note|regle|avertissement)/.test(k)) { retraits.push(`${ou}.${k} (remarque interne)`); continue; }
+          if (v && typeof v === 'object' && !Array.isArray(v) && (v.valide === false || v.confirme === false)) { retraits.push(`${ou}.${k}`); continue; }
+          r[k] = nettoyer(v, `${ou}.${k}`);
+        }
+        return r;
+      }
+      return o;
+    };
+    // histoire-generale.json : la page en relecture (« relecture: true ») et ses données sont publiées dans la copie,
+    // sans aucune entrée « valide: false » (ex. schéma du jeu beursault) ; disciplines et crédits des images : idem.
+    for (const nom of ['club.json', 'histoire.json', 'histoire-generale.json', 'disciplines.json', 'credits-images.json']) {
+      const f = path.join(DEST, 'data', nom);
+      if (!fs.existsSync(f)) continue;
+      let d = nettoyer(JSON.parse(fs.readFileSync(f, 'utf8')), nom);
+      // Encadrement : sans accord personnel « oui », prénom + initiale seulement (comme sur le site)
+      if (nom === 'club.json' && d.encadrement && Array.isArray(d.encadrement.membres)) d.encadrement.membres = d.encadrement.membres.map((m, i) => {
+        if (String(m.accord_personnel || '').trim().toLowerCase() === 'oui' || !String(m.nom || '').trim()) return m;
+        retraits.push(`club.json.encadrement.membres[${i}].nom (nom complet sans accord : initiale seulement)`);
+        return { ...m, nom: String(m.nom).trim().charAt(0).toUpperCase() + '.' };
+      });
+      fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n');
+    }
+    // Rendez-vous annuels masqués faute de date : fichier retiré de la copie
+    const dirA = path.join(DEST, 'data', 'evenements', 'annuels');
+    if (fs.existsSync(dirA)) for (const n of fs.readdirSync(dirA).filter(x => x.endsWith('.md'))) {
+      const t = fs.readFileSync(path.join(dirA, n), 'utf8');
+      if (/^masque_sans_date:\s*true\s*$/m.test(t) && !/^(date_2027|prochaine_date):\s*["']?\d{4}/m.test(t)) { fs.rmSync(path.join(dirA, n)); retraits.push(`data/evenements/annuels/${n} (rendez-vous masqué, date à fournir)`); }
+    }
+    rapport.donnees_publiques_retraits = retraits;
+    console.log(`  ${retraits.length} élément(s) retiré(s) de la copie publique de data/ (liste : rapport-preparation.json)`);
+  }
 
   /* ---------- 3. Build d'aperçu et contrôle des images ---------- */
   titre('Build d\'aperçu (node tools/build.js, sans --production)');

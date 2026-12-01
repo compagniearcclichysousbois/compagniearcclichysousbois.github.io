@@ -263,8 +263,8 @@ function chargerListesPrivees() {
   else nomsProteges = null;
   const fsp = path.join(ROOT, 'work', 'sources-privees.txt');
   if (fs.existsSync(fsp)) for (const l of fs.readFileSync(fsp, 'utf8').split(/\r?\n/)) {
-    const m = /^compte_interdit:\s*(\S.*)$/.exec(l.trim());
-    if (m) comptesInterdits.push(new RegExp(m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+    const m = /^(?:compte_interdit|texte_interdit):\s*(\S.*)$/.exec(l.trim());
+    if (m) comptesInterdits.push(new RegExp('(?<![\\p{L}\\d])' + m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'iu'));
   }
   chargerListesPrivees.norm = norm;
 }
@@ -299,7 +299,7 @@ function verifierLigne(fichier, ligne, num, rap, ou = '') {
   if (SANS_CONTROLE_TEXTE.test(fichier)) return;
   const lieu = `${ou}${fichier}${num ? ':' + num : ''}`;
   for (const [r, nom] of REGLES_TEXTE) if (r.test(ligne)) ajouter(rap, 'arret', `contenu interdit : ${nom}`, lieu);
-  for (const r of comptesInterdits || []) if (r.test(ligne)) ajouter(rap, 'arret', 'contenu interdit : compte interdit (work/sources-privees.txt)', lieu);
+  for (const r of comptesInterdits || []) if (r.test(ligne)) ajouter(rap, 'arret', 'contenu interdit : compte ou texte interdit (work/sources-privees.txt)', lieu);
   if (nomsProteges && nomsProteges.length) {
     const t = chargerListesPrivees.norm(ligne.replace(/<[^>]+>/g, ' '));
     for (const n of nomsProteges) if (t.includes(n.cle)) ajouter(rap, 'arret', 'nom protégé en nom complet (data/local/noms-proteges.txt)', `${lieu} « ${n.affiche} »`);

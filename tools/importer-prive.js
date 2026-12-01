@@ -2,7 +2,7 @@
 // Mac (machine maître) : vérifie la catégorie B restaurée depuis la sauvegarde chiffrée, APRÈS extraction de l'archive
 // à la racine du clone (SYNC-PC-MAC.md §5).
 //
-//   7zz x "/Volumes/<clé USB>/ciearccsb-prive-AAAAMMJJ.7z"     (à la racine du clone)
+//   7zz x "<dossier de la clé USB>/ciearccsb-prive-AAAAMMJJ.7z"     (à la racine du clone)
 //   node tools/importer-prive.js
 //
 // Compare chaque fichier au manifeste écrit lors de la sauvegarde (work/transfert-prive/manifeste.json) : présence, taille,

@@ -1,18 +1,13 @@
 {
-  "_aide": "Informations générales de la Compagnie. Une valeur vide (\"\") s'affiche « [À COMPLÉTER] » sur le site ; un champ « …_confirme(e): false » affiche « [À CONFIRMER] » dans l'aperçu et masque l'information dans la version publiée. Ne jamais mettre de mot de passe ni de clé secrète ici.",
   "nom": "1ère Compagnie d'Arc de Clichy-sous-Bois",
   "nom_court": "Compagnie d'Arc de Clichy-sous-Bois",
   "site_url": "https://1erecompagniedarcdeclichysousbois.fr",
   "base_path": "",
-  "_aide_apercu_url": "Adresse de l'aperçu de relecture (GitHub Pages, sans domaine personnalisé). Utilisée par le build d'APERÇU à la place de site_url ; la version de production utilise site_url.",
   "apercu_url": "https://compagniearcclichysousbois.github.io",
   "email_contact": "compagniearcclichysousbois@gmail.com",
-  "_aide_email": "Adresse e-mail publique de la Compagnie, à saisir ici (ou variable CONTACT_EMAIL). Seule adresse affichée sur le site.",
   "slogan": "Visez juste, ensemble.",
   "annee_fondation": 1852,
-  "_aide_fondation": "Année de fondation confirmée par la Compagnie le 2026-11-29 (déjà imprimée « Fondée en 1852 » sur les mandats du Prix général 2020 et 2021). L'ancienneté est calculée par le build (année courante moins annee_fondation) : n'écrire nulle part un nombre d'années.",
   "nombre_licencies": "",
-  "_aide_valeurs": "Section « Nos valeurs » de /la-compagnie/ : liste de { titre, texte }, textes fournis par la Compagnie le 2026-11-30 (repris tels quels). Liste vide : [À COMPLÉTER].",
   "valeurs": [
     {
       "titre": "Une tradition vivante",
@@ -25,16 +20,20 @@
     {
       "titre": "Une compagnie pour toute la famille",
       "texte": "Enfants dès 9 ans, adultes, parents et enfants : on peut venir à plusieurs, avec une réduction pour la deuxième personne de la famille."
+    },
+    {
+      "titre": "Une association ouverte à tous",
+      "texte": "La Compagnie accueille toutes et tous, sans distinction de nationalité, d'origine, de religion, d'opinion politique ou de milieu social. Elle contribue à prévenir la violence, le racisme, le sexisme et toute forme de discrimination, s'interdit toute discussion ou manifestation à caractère politique ou religieux, et participe à la formation physique et morale des jeunes.",
+      "source": "statuts de décembre 2006, articles 2 et 5 (reformulé)",
+      "valide": true
     }
   ],
   "histoire_club": "",
   "histoire": {
-    "_aide": "Histoire de la Compagnie (distincte de l'histoire générale du tir à l'arc : data/pages/pratiquer/histoire-du-tir-a-l-arc.md). Valeur vide : [À COMPLÉTER] dans l'aperçu, rien dans la version publiée. N'écrire que ce qui figure dans un document de la Compagnie (archives, ancien site public), source à noter dans « source ». reperes : { \"annee\": 1900, \"texte\": \"…\", \"source\": \"…\", \"confirme\": true|false } ; un repère « confirme: false » n'est jamais publié.",
     "fondateur": "",
     "lieu_origine": "",
     "siege_et_jeu_d_arc": "",
     "justificatif_fondation": "",
-    "_aide_justificatif": "Référence du document qui atteste la date de fondation (statuts, déclaration en préfecture, registre…). Usage interne : jamais affiché sur le site.",
     "reperes": []
   },
   "local": {
@@ -67,33 +66,26 @@
     "itineraire": "https://www.google.com/maps/dir/?api=1&destination=48.90974,2.54141"
   },
   "seance": {
-    "_aide": "Déroulement d'une séance (4 étapes), textes confirmés par le responsable le 2026-11-30. SOURCE UNIQUE : accueil, /nous-rejoindre/, FAQ, pages enfants et adultes, /la-compagnie/. Le rendez-vous au local (15 minutes avant) vient de data/horaires.json (avance_rdv_minutes). Aucune heure de retour au local : le texte dit « à la fin de la séance ». Valeur vide : [À COMPLÉTER].",
     "acces_local": "Entrez dans le parc de la Mairie et suivez les indications jusqu'au local de la Compagnie. Franchissez ensuite la porte du jardin, puis entrez par la porte du local.",
     "trajet_local_gymnase": "Avec le matériel, tout le monde rejoint à pied le gymnase Paul-Vaillant-Couturier, allée Maurice Audin, en traversant le champ situé derrière la Compagnie, accompagné par les entraîneurs et/ou les responsables.",
     "duree_trajet_minutes": 2,
-    "_aide_duree_trajet": "Nombre de minutes à pied du local au gymnase, affiché « Le trajet dure environ 2 minutes à pied. »",
     "retour_materiel": "À la fin de la séance, tous les archers rentrent au local avec les entraîneurs et/ou les responsables pour ranger leur matériel.",
     "age_sortie_seul": 15,
-    "autorisation_parentale_moins_de_15_ans": true,
-    "_aide_sortie": "Phrase générée par le build à partir de age_sortie_seul : « Les archers de moins de 15 ans ne peuvent repartir seuls que si leurs parents ont signé une autorisation ; sinon, ils attendent leurs parents au local. À partir de 15 ans, les archers peuvent repartir seuls. » Les feuilles d'autorisation signées ne sont JAMAIS publiées sur le site ni versées dans le dépôt."
+    "autorisation_parentale_moins_de_15_ans": true
   },
   "inscription": {
-    "_aide": "Tarifs : data/tarifs.json (source unique). Valeur vide : [À COMPLÉTER].",
     "age_minimum": "9 ans",
     "pret_materiel": "Le matériel (arcs, flèches, protections) est prêté au local.",
     "tenue": "Le t-shirt de la Compagnie est fourni la première année d'inscription et compris dans le prix de l'inscription. Les années suivantes, rien à payer, sauf pour acheter un nouveau t-shirt (abîmé ou devenu trop petit).",
     "rejoindre_en_cours_annee": "Possible, avec paiement de la cotisation complète.",
     "apres_essai": "Après l'essai, l'inscription se fait directement sur place. Des membres de la Compagnie s'occupent de l'essai, d'autres des inscriptions, d'autres de préparer le matériel des nouveaux inscrits.",
     "documents": "",
-    "_aide_documents": "Liste des documents d'inscription encore à compléter. L'autorisation parentale de sortie (moins de 15 ans qui repartent seuls) est ajoutée par le build à partir de data/club.json « seance ».",
     "modele_autorisation_sortie": "",
-    "_aide_modele_autorisation_sortie": "Modèle de la feuille d'autorisation parentale de sortie, fourni par la Compagnie. Vide : [À COMPLÉTER]. Ne jamais publier ni verser dans le dépôt une feuille signée.",
     "periode": "",
     "dates_saison": "",
     "autorisation_droit_image": ""
   },
   "essai": {
-    "_aide": "Séances d'essai gratuites : offre SAISONNIÈRE (septembre, au début de la saison), pas permanente. ouvert_maintenant : true pendant la session, false le reste de l'année. seances : une séance « confirmee: false » n'est jamais affichée comme un fait (le site écrit « et le samedi suivant ») ni publiée dans les données structurées. Horaires : début et fin du tir au gymnase ; rendez-vous au local « rendez_vous_local ».",
     "gratuit": true,
     "periode": "septembre, début de saison",
     "ouvert_maintenant": false,
@@ -116,54 +108,81 @@
     "inscription_sur_place": true,
     "inscription_prealable": "",
     "contexte": "Elles sont organisées généralement après la participation de la Compagnie aux journées des associations de Clichy-sous-Bois, Livry-Gargan et Le Raincy.",
-    "contexte_confirme": false,
-    "_aide_contexte": "À confirmer : « début de chaque année » = rentrée de septembre."
+    "contexte_confirme": false
   },
-  "_aide_bureau": "Bureau de la Compagnie : source unique de /la-compagnie/, des données structurées et du pied de page. Uniquement « titre » (accordé : Président / Présidente, Trésorier / Trésorière…), « civilite », « nom » et « confirme » : jamais de téléphone, d'adresse ni d'e-mail personnels. « confirme: false » : affiché [À CONFIRMER] dans l'aperçu, jamais publié. Composition confirmée par la Compagnie le 2026-11-29 (ancienne liste du site, corrigée : nouvelle capitaine). Version publiée : seuls les membres « confirme: true » ; s'il y en a moins de deux, seule la capitaine est affichée (pas d'organigramme incomplet).",
   "bureau": [
-    { "titre": "Président", "civilite": "M.", "nom": "Georges GUICHARD", "confirme": true },
-    { "titre": "Capitaine", "civilite": "Mme", "nom": "Sandrine LOISEAU", "confirme": true },
-    { "titre": "Vice-président", "civilite": "M.", "nom": "Pierre-Emmanuel FOISSAC", "confirme": true },
-    { "titre": "Secrétaire", "civilite": "M.", "nom": "Roger QUESSEVEUR", "confirme": true },
-    { "titre": "Trésorière", "civilite": "Mme", "nom": "Isabelle NIZARD", "confirme": true },
-    { "titre": "Trésorier adjoint", "civilite": "M.", "nom": "Ali SELLAOUTI", "confirme": true }
+    {
+      "titre": "Président",
+      "civilite": "M.",
+      "nom": "Georges GUICHARD",
+      "confirme": true
+    },
+    {
+      "titre": "Capitaine",
+      "civilite": "Mme",
+      "nom": "Sandrine LOISEAU",
+      "confirme": true
+    },
+    {
+      "titre": "Vice-président",
+      "civilite": "M.",
+      "nom": "Yves LESAINT",
+      "confirme": true
+    },
+    {
+      "titre": "Secrétaire",
+      "civilite": "M.",
+      "nom": "Roger QUESSEVEUR",
+      "confirme": true
+    },
+    {
+      "titre": "Trésorière",
+      "civilite": "Mme",
+      "nom": "Isabelle NIZARD",
+      "confirme": true
+    },
+    {
+      "titre": "Trésorier adjoint",
+      "civilite": "M.",
+      "nom": "Ali SELLAOUTI",
+      "confirme": true
+    }
   ],
   "encadrement": {
-    "_aide": "Encadrement des séances (/la-compagnie/), texte fourni par la Compagnie le 2026-11-30. SOURCE UNIQUE. Aperçu : tous les membres de la liste ; version publiée : seulement les membres dont « accord_personnel » vaut « oui » (sinon, phrase sans nom). « role » : vide = à compléter (non affiché) ; « diplome » : vide.",
     "intro": "Les séances sont encadrées par des membres de la Compagnie",
     "accompagnement": "Les archers sont accompagnés par les entraîneurs et les responsables, du local jusqu'au gymnase, puis lors du retour en fin de séance.",
     "membres": [
       {
         "prenom": "Georges",
-        "nom": "GUICHARD",
+        "nom": "G.",
         "role": "",
         "diplome": "",
         "accord_personnel": "à obtenir"
       },
       {
         "prenom": "Sandrine",
-        "nom": "LOISEAU",
+        "nom": "L.",
         "role": "",
         "diplome": "",
         "accord_personnel": "à obtenir"
       },
       {
         "prenom": "Gilbert",
-        "nom": "HAVEL",
+        "nom": "H.",
         "role": "",
         "diplome": "",
         "accord_personnel": "à obtenir"
       },
       {
         "prenom": "Christine",
-        "nom": "PETOT",
+        "nom": "P.",
         "role": "",
         "diplome": "",
         "accord_personnel": "à obtenir"
       },
       {
         "prenom": "Michel",
-        "nom": "POLLET",
+        "nom": "P.",
         "role": "",
         "diplome": "",
         "accord_personnel": "à obtenir"
@@ -172,7 +191,6 @@
   },
   "titres_et_records": "",
   "reseaux_sociaux": [],
-  "_aide_web3forms": "Clé d'accès Web3Forms du formulaire de contact (publique par conception : alias de l'adresse de la Compagnie, visible dans le HTML). Créée par la Compagnie le 2026-11-30.",
   "web3forms_cle": "10d6aa23-3ab1-4adc-9b14-e4359e45441e",
   "prix_generaux": {
     "saison": "2025-2026",
@@ -180,19 +198,23 @@
   },
   "mentions_legales": {
     "responsable_publication": "",
-    "_aide_responsable": "Nom et fonction confirmés par le bureau. Ne pas le déduire du bureau (ni du président) : tant que ce champ est vide, la mention reste [À COMPLÉTER] et bloque la publication.",
     "rna": "",
     "siret": "",
     "agrement_ffta": "",
-    "_aide_identifiants": "RNA, SIRET et agrément FFTA : ne rien saisir avant la validation du bureau (valeurs des anciens mandats à vérifier ; voir references/rapport-2026-11-29-noms-mentions-bal.md). Vide : [À COMPLÉTER] dans l'aperçu, ligne absente de la version publiée.",
-    "siege_adresse": "",
-    "_aide_siege": "Adresse du siège déclarée en préfecture (peut différer du local).",
+    "denomination_statuts": "Compagnie d'Arc de Clichy-sous-Bois",
+    "nom_usage_accord": false,
+    "siege_social_adresse_publiable": "",
+    "siren": "",
+    "representant_legal_statuts": "le Président (article 9 des statuts)",
+    "affiliation": "Fédération Française de Tir à l'Arc (article 2 des statuts)",
+    "affiliation_numero": "",
     "hebergeur": "GitHub, Inc. (GitHub Pages)",
-    "hebergeur_adresse": "",
+    "hebergeur_adresse": "88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis",
     "delai_retrait_photo": "un mois",
-    "delai_traitement_resultats": "",
-    "_aide_delai_resultats": "Délai de traitement d'une demande de rectification ou de retrait d'un nom dans les résultats sportifs (politique de confidentialité, section « Résultats sportifs »). Vide : [À COMPLÉTER] bloquant.",
-    "_aide_delai": "Délai de retrait d'une photo sur demande (droit à l'image), par ex. « 72 heures » ou « une semaine ». Affiché dans les mentions légales et la politique de confidentialité ; vide : [À COMPLÉTER] bloquant."
+    "delai_traitement_resultats": "un mois maximum",
+    "conservation_formulaire": "douze mois maximum après le dernier échange",
+    "phrase_delai_demandes": "Nous répondons dans un délai d'un mois maximum à toute demande de retrait ou de rectification de nom ou de photo.",
+    "phrase_conservation": "Les messages du formulaire sont conservés douze mois maximum après le dernier échange."
   },
   "photo_accueil": "2026/abat-l-oiseau/14",
   "photo_accueil_alt": "Archer de la Compagnie à pleine allonge, arc à poulies en main, lors de l'Abat l'oiseau 2026"

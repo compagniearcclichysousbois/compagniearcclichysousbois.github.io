@@ -67,7 +67,16 @@ const TODO = {
   responsable_publication: ['Responsable de la publication (nom et fonction confirmés par le bureau)', true],
   hebergeur: ['Hébergeur du site', true],
   hebergeur_adresse: ["Adresse officielle de l'hébergeur", true],
-  siege: ['Adresse du siège déclarée en préfecture', true],
+  siege: ["Adresse publiable du siège social (jamais le domicile d'un particulier), à valider par le bureau", true],
+  denomination_statuts: ["Dénomination exacte de la Compagnie dans ses statuts (le registre public indique « COMPAGNIE D'ARC DE CLICHY SOUS BOIS », sans « 1ère »), à valider par le bureau", true],
+  // Points pour le bureau, sans ligne sur le site (listés dans references/a-completer.json, non bloquants)
+  representant_legal: 'Représentant légal de la Compagnie',
+  affiliation_ffta: "Numéro d'affiliation FFTA de la Compagnie",
+  affiliation: "Fédération d'affiliation de la Compagnie",
+  declaration: 'Déclaration en préfecture',
+  regle_empereur: "Règle de l'Empereur (Roy trois années de suite, règle générale confirmée par la fiche du ministère de la Culture sur le Bouquet provincial) : s'applique-t-elle à la Compagnie ? À confirmer par le bureau",
+  mot_vainqueuse: "Mot à employer si une archère abat l'oiseau (point pour le bureau)",
+  siren: 'Numéro SIREN (deux enregistrements au registre public : à trancher par le bureau)',
   tarifs: 'Tarifs 2026-2027',
   essai_nombre_seances: "Nombre de séances d'essai",
   essai_creneaux: "Créneaux des séances d'essai",
@@ -102,7 +111,7 @@ const TODO = {
   securite_transport: 'Sécurité du transport des arcs',
   accompagnement_enfants: 'Accompagnement des enfants',
   rna: 'Numéro RNA',
-  siret: 'Numéro SIRET',
+  siret: 'SIRET valide (les mandats du Prix général mélangent deux enregistrements : à trancher par le bureau)',
   agrement_ffta: "Numéro d'agrément FFTA",
   delai_resultats: ["Délai de traitement d'une demande de rectification ou de retrait d'un nom (résultats sportifs)", true],
   sous_titres_video: ["Sous-titres d'une vidéo dont une parole est audible", true],
@@ -113,7 +122,7 @@ const TODO = {
   duree_trajet: 'Durée du trajet du local au gymnase',
   depart_seul: "Âge à partir duquel un archer peut repartir seul et autorisation parentale",
   modele_autorisation_sortie: "Modèle de la feuille d'autorisation parentale de sortie",
-  selection_photos: ['Première sélection photo à valider', true],
+  selection_photos: ['Première sélection photo à valider (photos jamais publiées en production tant que non validée)', false],
   delai_retrait_photo: ["Délai de retrait d'une photo sur demande (droit à l'image)", true],
   generique: 'Information à compléter',
 };
@@ -176,6 +185,29 @@ if ('date_fondation' in CLUB) errors.push('data/club.json : « date_fondation »
 const ANCIENNETE = ANNEE_COURANTE - FONDATION;
 const fondeeEn = `fondée en ${FONDATION}`;
 const HIST = CLUB.histoire || {};
+/* =====================================================================
+   Histoire et traditions (data/histoire.json) : SOURCE UNIQUE de la frise de /la-compagnie/, de la page
+   /la-compagnie/traditions/ et de la rubrique « Dans la presse ». « valide: false » : jamais affiché (ni aperçu ni
+   production), listé dans references/a-confirmer.json. Aucune image ni texte recopié d'un article.
+   ===================================================================== */
+const HISTOIRE = (() => {
+  const f = path.join(DATA, 'histoire.json');
+  if (!fs.existsSync(f)) { errors.push('data/histoire.json manquant (frise, traditions, presse)'); return { sources: {}, frise: [], traditions: [], presse: [] }; }
+  try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { errors.push(`data/histoire.json illisible : ${e.message}`); return { sources: {}, frise: [], traditions: [], presse: [] }; }
+})();
+if (Array.isArray(HIST.reperes) && HIST.reperes.length) errors.push('data/club.json : « histoire.reperes » est remplacé par data/histoire.json (« frise ») : y déplacer les repères');
+const SOURCES_HIST = HISTOIRE.sources || {};
+// Validation commune d'une entrée (frise, détail de tradition) : source connue, « valide » booléen
+function entreeHistoire(e, ou) {
+  if (typeof e.valide !== 'boolean') errors.push(`${ou} : « valide » doit valoir true ou false`);
+  if (!String(e.texte || '').trim()) errors.push(`${ou} : « texte » obligatoire`);
+  const src = String(e.source || '').trim();
+  if (!src) errors.push(`${ou} : « source » obligatoire (« interne » ou une clé de « sources »)`);
+  else if (src !== 'interne' && !SOURCES_HIST[src]) errors.push(`${ou} : source « ${src} » inconnue (clés de « sources » : ${Object.keys(SOURCES_HIST).join(', ') || 'aucune'})`);
+  return e.valide === true;
+}
+// Mention de source affichée après le texte (aucune pour « interne »)
+const mentionSource = e => { const s = SOURCES_HIST[String(e.source || '').trim()]; if (!s || !s.mention) return ''; const t = esc(s.mention.charAt(0).toUpperCase() + s.mention.slice(1)); return ` <span class="muted small">${s.url && /^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${t}<span class="sr"> (nouvel onglet)</span></a>` : t}.</span>`; };
 /* =====================================================================
    Bureau (data/club.json : bureau) — source unique de /la-compagnie/, des données structurées et du pied de page.
    Nom et fonction uniquement. « confirme: false » : [À CONFIRMER] dans l'aperçu, jamais publié.
@@ -289,7 +321,11 @@ const retraitHref = p => CONTACT_EMAIL
   ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Demande de retrait d'une photo : ${p.titre}`)}&body=${encodeURIComponent(`Page : ${SITE}${p.url}\nPhoto(s) concernée(s) (numéro ou description) : \n`)}`
   : U('/mentions-legales/#droit-a-l-image');
 // Résultats sportifs : rectification ou retrait d'un nom (délai : data/club.json, mentions_legales.delai_traitement_resultats)
-const delaiResultatsHtml = () => { const d = String((CLUB.mentions_legales || {}).delai_traitement_resultats || '').trim(); return d ? esc(d) : tbd('delai_resultats'); };
+// Valeur proposée « { valeur, valide } » : utilisée seulement si « valide » vaut true (sinon : à valider, production bloquée)
+const valeurProposee = (champ, propose, label) => { const v = String(champ || '').trim(); if (v) return v; if (propose && propose.valide === true) return String(propose.valeur || '').trim(); if (propose) aConfirmer(`${label} proposé : ${propose.valeur} (à valider par le bureau)`); return ''; };
+// Délais validés (data/club.json : mentions_legales.phrase_delai_demandes, phrase_conservation) : mêmes phrases partout
+const phrasesDelais = () => { const ml = CLUB.mentions_legales || {}; return [ml.phrase_delai_demandes, ml.phrase_conservation].map(x => String(x || '').trim()).filter(Boolean); };
+const delaiResultatsHtml = () => { const ml = CLUB.mentions_legales || {}; const d = valeurProposee(ml.delai_traitement_resultats, ml.delai_traitement_resultats_propose, 'délai de traitement (résultats sportifs)'); return d ? esc(d) : tbd('delai_resultats'); };
 const rectifHref = (titre, url) => CONTACT_EMAIL
   ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Rectification ou retrait d'un nom : ${titre}`)}&body=${encodeURIComponent(`Page : ${SITE}${url}\nNom concerné et demande (rectification ou retrait) : \n`)}`
   : U('/confidentialite/#resultats-sportifs');
@@ -529,6 +565,9 @@ for (const p of POSTS) {
   if (p.selection_validee !== undefined && String(p.selection_validee).trim() !== 'true' && p.photoInfos.length) {
     currentPage = p.url;
     tbd('selection_photos', `Sélection photo à valider : ${p.titre} (${p.photoInfos.length} photo${p.photoInfos.length > 1 ? 's' : ''}, ${p.file})`);
+    // Décision du 2026-12-01 : un album non validé ne bloque plus la production ; ses photos n'y sont JAMAIS publiées
+    // (l'album reste, sans galerie ni couverture). Dans l'aperçu, rien ne change (la copie de relecture les retire déjà).
+    if (PROD) { p.photoInfos = []; p.cover = null; }
   }
 }
 /* =====================================================================
@@ -688,7 +727,7 @@ function footer() {
   </div>
   <div class="wrap footer-bottom">
     <p>© ${new Date().getFullYear()} ${esc(NAME)}</p>
-    <ul class="plain inline"><li><a href="${U('/mentions-legales/')}">Mentions légales</a></li><li><a href="${U('/confidentialite/')}">Confidentialité</a></li></ul>
+    <ul class="plain inline"><li><a href="${U('/mentions-legales/')}">Mentions légales</a></li><li><a href="${U('/confidentialite/')}">Confidentialité</a></li><li><a href="${U('/credits-images/')}">Crédits des images</a></li></ul>
   </div>
 </footer>
 <div class="mobile-cta">${essaiBtn('btn btn-cta', undefined, true)}<a class="btn btn-ghost" href="${U('/nous-rejoindre/')}">Nous rejoindre</a></div>`;
@@ -812,6 +851,13 @@ function discSaison(d) {
   aConfirmer(`période « ${d.saison} » (${d.court || d.nom})`);
   return '';
 }
+// Groupes (data/disciplines.json « groupe ») : « compagnie » = pratiquée à la Compagnie ; « participation » = tirs
+// auxquels participent certains archers (cartes sous le sous-titre, jamais présentées comme pratiquées sur place)
+const DISC_VISIBLES = DISC.disciplines.filter(d => d.valide !== false);
+for (const d of DISC.disciplines) if (!['compagnie', 'participation'].includes(d.groupe || 'compagnie')) errors.push(`data/disciplines.json : « groupe: ${d.groupe} » (${d.code}) inconnu (compagnie ou participation)`);
+const DISC_CIE = DISC_VISIBLES.filter(d => (d.groupe || 'compagnie') === 'compagnie');
+const DISC_PART = DISC_VISIBLES.filter(d => d.groupe === 'participation');
+const SOUS_TITRE_PART = ((DISC.groupes || {}).participation || '').trim();
 function discDesc(d) {
   if (!d.description) return opt('', 'medieval');
   if (d.a_confirmer) aConfirmer(`${d.court || d.nom} : ${d.a_confirmer} (à valider par le bureau)`);
@@ -929,8 +975,15 @@ const ANNUELS = walk(path.join(DATA, 'evenements', 'annuels')).map(f => {
   try {
     const fm = parseFrontMatter(fs.readFileSync(f, 'utf8'), r);
     if (!fm.data.titre) errors.push(`${r} : champ obligatoire « titre » manquant`);
-    const next = fm.data.prochaine_date ? parseDate(fm.data.prochaine_date, r) : null;
-    return { ...fm.data, body: fm.body, file: r, next };
+    // « date_2027 » : date fournie par le responsable (prioritaire) ; « masque_sans_date: true » : entrée masquée en
+    // production (et sans [À COMPLÉTER] dans l'aperçu) tant qu'aucune date n'est fournie.
+    const brut = String(fm.data.date_2027 || '').trim() || fm.data.prochaine_date;
+    const next = brut ? parseDate(brut, r) : null;
+    const masque = String(fm.data.masque_sans_date).trim() === 'true' && !next;
+    if (masque) aConfirmer(`rendez-vous annuel « ${fm.data.titre} » : date à fournir (${r})`);
+    // « a_demander: mairie » : la date manquante rejoint la liste des questions pour la mairie (jamais affichée)
+    if (masque && String(fm.data.a_demander || '').trim()) tbd('generique', `À demander à la ${String(fm.data.a_demander).trim()} : date du ${fm.data.titre} ${String(fm.data.annee_attendue || '').trim()}`.trim());
+    return masque ? null : { ...fm.data, body: fm.body, file: r, next };
   } catch (e) { errors.push(e.message); return null; }
 }).filter(Boolean);
 function annualItem(a) {
@@ -1021,13 +1074,19 @@ page({
 </section>
 
 <section class="section"><div class="wrap">
-  <div class="section-head"><p class="eyebrow">Les disciplines</p><h2>Quatre façons de tirer à l'arc</h2></div>
-  <div class="grid grid-4">${DISC.disciplines.map(d => `<div class="disc card">
+  <div class="section-head"><p class="eyebrow">Les disciplines</p><h2>Les façons de tirer à l'arc</h2></div>
+  <div class="grid grid-4">${DISC_CIE.map(d => `<div class="disc card">
     <span class="disc-icon">${I.target}</span>
     <h3>${esc(d.nom)}</h3>
     ${discSaison(d)}
     ${discDesc(d)}
   </div>`).join('')}</div>
+  ${DISC_PART.length ? `<h3 class="disc-groupe">${esc(SOUS_TITRE_PART)}</h3>
+  <div class="grid grid-3">${DISC_PART.map(d => `<div class="disc card">
+    <span class="disc-icon">${I.target}</span>
+    <h4 class="h3">${esc(d.nom)}</h4>
+    ${discDesc(d)}
+  </div>`).join('')}</div>` : ''}
   <p class="center"><a class="link" href="${U('/pratiquer/')}">Découvrir les disciplines ${I.arrow}</a></p>
 </div></section>
 
@@ -1077,16 +1136,48 @@ currentPage = '/la-compagnie/';
 const HISTORIQUE = NEWS.filter(n => String(n.historique).trim() === 'true' && n.dt).sort((a, b) => sortKey(a.dt).localeCompare(sortKey(b.dt)));
 // Frise de l'histoire de la Compagnie : 1852 (fondation) en premier repère, puis les repères sourcés de data/club.json
 // (histoire.reperes ; « confirme: false » = aperçu seulement), puis les rendez-vous organisés par la Compagnie
+// Frise (data/histoire.json : frise) : entrées datées (« annee ») triées, puis les rendez-vous organisés par la
+// Compagnie, puis les entrées sans année (« periode », ex. « Aujourd'hui ») dans l'ordre du fichier.
+// Emplacement photo d'époque : affichée seulement si « photo » est renseignée ET « photo_accord_personnes » vaut true.
+const photoFrise = (e, ou) => {
+  if (!String(e.photo || '').trim()) return '';
+  if (e.photo_valide === false) { aConfirmer(`frise « ${e.id} » : photo ${e.photo} en attente de validation`); return ''; }
+  if (e.photo_accord_personnes !== true) { aConfirmer(`frise « ${e.id} » : photo d'époque ${e.photo} en attente de l'accord des personnes figurant dessus`); return ''; }
+  if (!String(e.photo_alt || '').trim()) { errors.push(`${ou} : « photo_alt » obligatoire avec une photo`); return ''; }
+  const info = resolvePhoto(String(e.photo).trim(), 'data/histoire.json');
+  return info ? `<figure class="frise-photo">${img(info, { alt: e.photo_alt, sizes: '(min-width: 1000px) 480px, 100vw', target: 480 })}${e.photo_legende ? `<figcaption class="small muted">${esc(e.photo_legende)}</figcaption>` : ''}</figure>` : '';
+};
+// Adresse du local, écrite d'une seule façon partout (data/club.json : local.rue = « Stade …, Parc …, Avenue … »)
+const [LOCAL_NOM, ...LOCAL_RESTE] = String(CLUB.local.rue || '').split(', ');
+const LOCAL_PRECISION = LOCAL_RESTE.map(x => x.replace(/^Avenue\b/, 'avenue')).join(', ');
+const FRISE = (Array.isArray(HISTOIRE.frise) ? HISTOIRE.frise : []).map((e, i) => {
+  const ou = `data/histoire.json : frise[${i}]${e.id ? ` (${e.id})` : ''}`;
+  const aAnnee = e.annee !== undefined && e.annee !== '';
+  if (aAnnee && !Number.isInteger(+e.annee)) errors.push(`${ou} : « annee » doit être un nombre`);
+  if (!aAnnee && !String(e.periode || '').trim()) errors.push(`${ou} : « annee » ou « periode » obligatoire`);
+  if (e.id === 'fondation' && +e.annee !== FONDATION) errors.push(`${ou} : année ${e.annee} différente de data/club.json (annee_fondation : ${FONDATION})`);
+  if (!entreeHistoire(e, ou)) { aConfirmer(`histoire (à valider par le bureau) : ${e.texte}`); return null; }
+  if (e.lien && !String(e.lien).startsWith('/')) errors.push(`${ou} : « lien » doit être une adresse du site (/…/)`);
+  const texte = esc(String(e.texte).replace(/\{\{adresse_local\}\}/g, () => `au ${LOCAL_NOM} (${LOCAL_PRECISION})`));
+  const html = `${e.lien ? `<a href="${U(e.lien)}">${texte}</a>` : texte}${mentionSource(e)}${photoFrise(e, ou)}`;
+  return { annee: aAnnee ? +e.annee : null, cle: aAnnee ? String(e.annee) : e.periode, html };
+}).filter(Boolean);
+if (!FRISE.some(r => r.annee === FONDATION)) errors.push('data/histoire.json : entrée « fondation » validée manquante dans « frise »');
 const REPERES = [
-  { annee: FONDATION, html: 'Fondation de la Compagnie.' },
-  ...(Array.isArray(HIST.reperes) ? HIST.reperes : []).map((r, i) => {
-    if (!Number.isInteger(+r.annee) || !String(r.texte || '').trim()) errors.push(`data/club.json : histoire.reperes[${i}] : « annee » (nombre) et « texte » obligatoires`);
-    if (!String(r.source || '').trim()) errors.push(`data/club.json : histoire.reperes[${i}] : « source » obligatoire (document de la Compagnie ou ancien site)`);
-    if (r.confirme !== true) aConfirmer(`repère ${r.annee} : ${r.texte}`);
-    return r.confirme === true ? { annee: +r.annee, html: esc(r.texte) } : null;
-  }).filter(Boolean),
-  ...HISTORIQUE.map(n => ({ annee: n.dt.y, html: `<a href="${U(n.url)}">${esc(fmtDate(n.dt))} : ${esc(n.titre)}</a>` })),
-].sort((a, b) => a.annee - b.annee);
+  ...FRISE.filter(r => r.annee !== null),
+  ...HISTORIQUE.map(n => ({ annee: n.dt.y, cle: String(n.dt.y), html: `<a href="${U(n.url)}">${esc(fmtDate(n.dt))} : ${esc(n.titre)}</a>` })),
+].sort((a, b) => a.annee - b.annee).concat(FRISE.filter(r => r.annee === null));
+// Dans la presse : seulement une adresse publique validée (le PDF n'est jamais hébergé ici)
+const PRESSE = (Array.isArray(HISTOIRE.presse) ? HISTOIRE.presse : []).filter((p, i) => {
+  const ou = `data/histoire.json : presse[${i}]`;
+  if (typeof p.valide !== 'boolean') errors.push(`${ou} : « valide » doit valoir true ou false`);
+  const url = String(p.url || '').trim();
+  if (url && !/^https:\/\//.test(url)) errors.push(`${ou} : « url » doit être une adresse https://`);
+  if (/\.pdf$/i.test(url) && /^\/|1erecompagnie|github\.io/i.test(url)) errors.push(`${ou} : le PDF ne doit pas être hébergé sur ce site`);
+  if (p.valide === true && url) return true;
+  aConfirmer(`dans la presse (adresse publique à valider) : ${p.media} ${p.numero}`);
+  return false;
+});
 // Bureau : aperçu = tous les membres (un membre non confirmé y est marqué [À CONFIRMER]) ; publié = BUREAU_PUBLIC
 const ligneMembre = m => `<div class="def-row"><dt>${esc(m.titre)}</dt><dd>${esc(nomMembre(m))}${m.confirme ? '' : aConfirmer(`bureau : ${m.titre} — ${nomMembre(m)} (à confirmer par le bureau)`)}</dd></div>`;
 const bureauHtml = PROD
@@ -1112,6 +1203,18 @@ const ENCADREMENT = (() => {
   const phrase = `${esc(ENC.intro)}${noms.length ? ` : ${listeNoms(noms)}` : ''}`;
   return `<p>${phrase}${phrase.endsWith('.') ? '' : '.'} ${esc(ENC.accompagnement)}</p>`;
 })();
+// Valeurs (data/club.json : valeurs) : un élément « valide: false » n'est jamais affiché (listé pour validation)
+const VALEURS = (Array.isArray(CLUB.valeurs) ? CLUB.valeurs : []).filter(v => {
+  if (v.valide === false) { aConfirmer(`valeur « ${v.titre} » (à valider par le responsable) : ${v.texte}`); return false; }
+  return true;
+});
+// Installations détaillées (ancien site, date inconnue) : affichées seulement si « valide: true »
+const INST = CLUB.installations_detail && typeof CLUB.installations_detail === 'object' ? CLUB.installations_detail : null;
+const installationsDetail = INST && INST.valide === true ? `<p>${esc(INST.texte)}</p>` : (INST ? (aConfirmer(`installations (à valider par le bureau, ${INST.source}) : ${INST.texte}`), '') : '');
+// Déclaration en préfecture (data/club.json : mentions_legales.declaration) : « association déclarée depuis AAAA »
+// seulement avec « valide » ET « phrase_accord » (accord du responsable sur la phrase)
+const DECL = (CLUB.mentions_legales || {}).declaration || null;
+const declareeDepuis = DECL && DECL.valide === true && DECL.phrase_accord === true && /^\d{4}/.test(DECL.date || '') ? `, association déclarée depuis ${String(DECL.date).slice(0, 4)}` : '';
 const titreEquipe = ENCADREMENT ? 'Équipe et encadrement' : "L'équipe";
 page({
   url: '/la-compagnie/',
@@ -1121,31 +1224,89 @@ page({
   ld: [clubLD('compagnie')],
   body: `${hero({ eyebrow: 'La Compagnie', title: "La 1ère Compagnie d'Arc de Clichy-sous-Bois", lead: `Une compagnie d'arc de Clichy-sous-Bois ${fondeeEn}, entre traditions de l'archerie et compétition.` })}
 <div class="wrap page-grid">
-  <nav class="toc" aria-label="Sur cette page"><ul class="plain"><li><a href="#histoire">Histoire</a></li><li><a href="#valeurs">Valeurs</a></li><li><a href="#equipe">${titreEquipe}</a></li><li><a href="#installations">Installations</a></li><li><a href="#acces">Plan d'accès</a></li><li><a href="${U('/pratiquer/histoire-du-tir-a-l-arc/')}">Histoire du tir à l'arc</a></li></ul></nav>
+  <nav class="toc" aria-label="Sur cette page"><ul class="plain"><li><a href="#histoire">Histoire</a></li><li><a href="#valeurs">Valeurs</a></li><li><a href="#equipe">${titreEquipe}</a></li><li><a href="#installations">Installations</a></li><li><a href="#acces">Plan d'accès</a></li>${PRESSE.length ? '<li><a href="#presse">Dans la presse</a></li>' : ''}<li><a href="${U('/la-compagnie/traditions/')}">Nos traditions</a></li><li><a href="${U('/pratiquer/histoire-du-tir-a-l-arc/')}">Histoire du tir à l'arc</a></li></ul></nav>
   <div class="prose">
     <section id="histoire"><h2>Notre histoire</h2>
-      <p>La ${esc(NAME)} a été ${fondeeEn}, il y a ${ANCIENNETE} ans.</p>
+      <p>La ${esc(NAME)} a été ${fondeeEn}, il y a ${ANCIENNETE} ans${declareeDepuis}.</p>
       ${CLUB.histoire_club ? markdown(CLUB.histoire_club) : opt('', 'histoire_club')}
       <h3>Repères</h3>
-      <dl class="defs">${REPERES.map(r => `<div class="def-row"><dt>${r.annee}</dt><dd>${r.html}</dd></div>`).join('')}</dl>
+      <dl class="defs frise">${REPERES.map(r => `<div class="def-row"><dt>${esc(r.cle)}</dt><dd>${r.html}</dd></div>`).join('')}</dl>
+      <p><a class="link" href="${U('/la-compagnie/traditions/')}">Découvrir nos traditions : Saint-Sébastien, Abat l'oiseau et Bouquet provincial ${I.arrow}</a></p>
       <dl class="defs">${row('Fondateur', HIST.fondateur, 'fondateur')}${row("Lieu d'origine", HIST.lieu_origine, 'lieu_origine')}${row("Le siège et le jeu d'arc", HIST.siege_et_jeu_d_arc, 'siege_jeu_arc')}${row('Licenciés', CLUB.nombre_licencies, 'nombre_licencies')}</dl>
       ${opt('', 'histoire_evenements')}
       ${String(HIST.justificatif_fondation || '').trim() ? '' : opt('', 'justificatif_fondation')}
       <p>L'histoire générale du tir à l'arc, de la préhistoire à aujourd'hui, fait l'objet d'une page à part : <a href="${U('/pratiquer/histoire-du-tir-a-l-arc/')}">Histoire du tir à l'arc</a>.</p>
     </section>
-    <section id="valeurs"><h2>Nos valeurs</h2>${Array.isArray(CLUB.valeurs) && CLUB.valeurs.length ? `<ul>${CLUB.valeurs.map(v => `<li><strong>${esc(v.titre)}.</strong> ${esc(v.texte)}</li>`).join('')}</ul>` : typeof CLUB.valeurs === 'string' && CLUB.valeurs ? markdown(CLUB.valeurs) : opt('', 'valeurs')}</section>
+    <section id="valeurs"><h2>Nos valeurs</h2>${Array.isArray(CLUB.valeurs) && CLUB.valeurs.length ? `<ul>${VALEURS.map(v => `<li><strong>${esc(v.titre)}.</strong> ${esc(v.texte)}</li>`).join('')}</ul>` : typeof CLUB.valeurs === 'string' && CLUB.valeurs ? markdown(CLUB.valeurs) : opt('', 'valeurs')}</section>
     <section id="equipe"><h2>${titreEquipe}</h2>
       ${bureauHtml}
       ${ENCADREMENT ? `<h3>Encadrement</h3>${ENCADREMENT}` : ''}
     </section>
     <section id="installations"><h2>Nos installations</h2>
-      <p>La Compagnie dispose d'un <strong>local au Stade Roger Caltot</strong> (Parc de la Mairie, avenue de Sévigné), où sont rangés les arcs, les flèches et les protections. Les entraînements ont lieu au <strong>gymnase Paul-Vaillant-Couturier</strong>, allée Maurice Audin.</p>
+      <p>La Compagnie dispose d'un <strong>local au ${esc(LOCAL_NOM)}</strong> (${esc(LOCAL_PRECISION)}), où sont rangés les arcs, les flèches et les protections. Les entraînements ont lieu au <strong>gymnase Paul-Vaillant-Couturier</strong>, allée Maurice Audin.</p>
       ${opt(SEANCE.acces_local, 'acces_local')}
+      ${installationsDetail}
     </section>
     <section id="acces"><h2>Plan d'accès</h2>
       <div class="grid grid-2">${placeCard(CLUB.local, { title: 'Le local de la Compagnie' })}${placeCard(CLUB.gymnase, { title: "Le gymnase d'entraînement" })}</div>
       <p class="small muted">Les liens d'itinéraire ouvrent Google Maps ; aucune carte n'est chargée sur ce site.</p>
     </section>
+    ${PRESSE.length ? `<section id="presse"><h2>Dans la presse</h2><ul>${PRESSE.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.titre)}<span class="sr"> (nouvel onglet)</span></a>, ${esc(p.media)} (${esc(p.numero)})</li>`).join('')}</ul></section>` : ''}
+  </div>
+</div>
+${ctaBand()}`,
+});
+
+// ---------- Nos traditions (data/histoire.json : traditions) ----------
+currentPage = '/la-compagnie/traditions/';
+const TRADITIONS = (Array.isArray(HISTOIRE.traditions) ? HISTOIRE.traditions : []).map((t, i) => {
+  const ou = `data/histoire.json : traditions[${i}]${t.id ? ` (${t.id})` : ''}`;
+  if (!t.id || !t.titre || !Array.isArray(t.texte) || !t.texte.length) errors.push(`${ou} : « id », « titre » et « texte » (liste de paragraphes) obligatoires`);
+  const albums = (Array.isArray(t.albums) ? t.albums : []).map(u => {
+    const a = POSTS.find(x => x.url === String(u).trim());
+    if (!a) errors.push(`${ou} : album « ${u} » introuvable (adresse /actualites/AAAA/nom/)`);
+    return a;
+  }).filter(Boolean);
+  const details = (Array.isArray(t.details) ? t.details : []).filter((d, j) => {
+    if (entreeHistoire(d, `${ou}.details[${j}]`)) return true;
+    aConfirmer(`tradition « ${t.titre} » (à valider par le bureau) : ${d.texte}`);
+    return false;
+  });
+  // Sources de la section (clés de « sources » avec url https://) : lien au bas de la section
+  const sources = (Array.isArray(t.sources) ? t.sources : []).map(k => String(k).trim()).filter(k => {
+    const s = SOURCES_HIST[k];
+    if (!s || !s.mention || !/^https:\/\//.test(String(s.url || ''))) { errors.push(`${ou} : source de section « ${k} » inconnue ou sans url https://`); return false; }
+    return true;
+  });
+  return { ...t, albums, details, sources };
+});
+// Mention en ligne, sauf si la source est déjà citée au bas de la section
+const mentionTradition = (t, e) => t.sources.includes(String(e.source || '').trim()) ? '' : mentionSource(e);
+const sourcesSection = t => t.sources.length ? `<p class="small muted">Source : ${t.sources.map(k => { const s = SOURCES_HIST[k]; return `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.mention.charAt(0).toUpperCase() + s.mention.slice(1))}<span class="sr"> (nouvel onglet)</span></a>`; }).join(' ; ')}.</p>` : '';
+tbd('regle_empereur'); tbd('mot_vainqueuse'); // questions au bureau, jamais affichées
+const traditionsDesc = "Saint-Sébastien, Abat l'oiseau et Bouquet provincial : les fêtes traditionnelles de l'archerie que fait vivre la 1ère Compagnie d'Arc de Clichy-sous-Bois, expliquées simplement.";
+page({
+  url: '/la-compagnie/traditions/',
+  title: 'Nos traditions',
+  description: traditionsDesc,
+  crumbs: [['/la-compagnie/', 'La Compagnie'], ['/la-compagnie/traditions/', 'Nos traditions']],
+  ld: [{
+    '@context': 'https://schema.org', '@type': 'WebPage', name: 'Nos traditions', description: traditionsDesc, inLanguage: 'fr', url: SITE + '/la-compagnie/traditions/',
+    isPartOf: { '@type': 'WebSite', url: SITE + '/' }, publisher: { '@id': SITE + '/#club', '@type': 'SportsClub', name: NAME },
+    mainEntity: { '@type': 'ItemList', itemListElement: TRADITIONS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.titre, url: `${SITE}/la-compagnie/traditions/#${t.id}` })) },
+  }],
+  body: `${hero({ eyebrow: 'La Compagnie', title: 'Nos traditions', lead: `La ${esc(NAME)} est une compagnie d'arc ${fondeeEn}. Au fil de l'année, elle fait vivre les fêtes traditionnelles de l'archerie française. Voici, en quelques mots, à quoi elles ressemblent.`, actions: `<div class="actions"><a class="btn btn-cta btn-lg" href="${U('/nous-rejoindre/')}">Venir nous rencontrer</a></div>` })}
+<div class="wrap page-grid">
+  <nav class="toc" aria-label="Sur cette page"><ul class="plain">${TRADITIONS.map(t => `<li><a href="#${esc(t.id)}">${esc(t.titre)}</a></li>`).join('')}<li><a href="${U('/la-compagnie/#histoire')}">Notre histoire</a></li></ul></nav>
+  <div class="prose">
+    ${TRADITIONS.map(t => `<section id="${esc(t.id)}"><h2>${esc(t.titre)}</h2>
+      ${t.texte.map(p => `<p>${esc(p)}</p>`).join('')}
+      ${Array.isArray(t.etapes) && t.etapes.length ? `<ol>${t.etapes.map(e => `<li>${esc(e)}</li>`).join('')}</ol>${t.etapes_source && mentionTradition(t, { source: t.etapes_source }) ? `<p>${mentionTradition(t, { source: t.etapes_source }).trim()}</p>` : ''}` : ''}
+      ${t.details.map(d => `<p>${esc(d.texte)}${mentionTradition(t, d)}</p>`).join('')}
+      ${t.albums.length ? `<p><strong>En photos :</strong> ${t.albums.map(a => `<a href="${U(a.url)}">${esc(a.titre)}</a>`).join(', ')}.</p>` : ''}
+      ${sourcesSection(t)}
+    </section>`).join('\n    ')}
+    <p><a class="btn btn-cta" href="${U('/nous-rejoindre/')}">Venir nous rencontrer</a></p>
   </div>
 </div>
 ${ctaBand()}`,
@@ -1160,7 +1321,7 @@ page({
   crumbs: [['/pratiquer/', 'Pratiquer']],
   body: `${hero({ eyebrow: 'Pratiquer', title: 'Les disciplines de la Compagnie', lead: "Du gymnase en hiver au pas de tir en plein air, en passant par le jeu d'arc traditionnel." })}
 <section class="section"><div class="wrap">
-  <div class="grid grid-2">${DISC.disciplines.map(d => `<article class="disc card" id="${d.code}">
+  <div class="grid grid-2">${DISC_CIE.map(d => `<article class="disc card" id="${d.code}">
     <span class="disc-icon">${I.target}</span>
     <h2>${esc(d.nom)}</h2>
     ${discSaison(d)}
@@ -1168,7 +1329,14 @@ page({
     ${RESULTS.some(r => r.discipline === d.code) ? `<p><a class="link" href="${U(`/competitions/${seasons[0]}/`)}?discipline=${d.code}">Nos résultats ${I.arrow}</a></p>` : ''}
     ${albumDisc(d)}
   </article>`).join('')}</div>
-  <p class="center"><a class="link" href="${U('/pratiquer/histoire-du-tir-a-l-arc/')}">Un peu d'histoire : le tir à l'arc, de la préhistoire à aujourd'hui ${I.arrow}</a></p>
+  ${DISC_PART.length ? `<h2 class="disc-groupe">${esc(SOUS_TITRE_PART)}</h2>
+  <div class="grid grid-3">${DISC_PART.map(d => `<article class="disc card" id="${d.code}">
+    <span class="disc-icon">${I.target}</span>
+    <h3 class="h2">${esc(d.nom)}</h3>
+    ${discDesc(d)}
+    ${RESULTS.some(r => r.discipline === d.code) ? `<p><a class="link" href="${U(`/competitions/${seasons[0]}/`)}?discipline=${d.code}">Nos résultats ${I.arrow}</a></p>` : ''}
+  </article>`).join('')}</div>` : ''}
+  <p class="center"><a class="btn btn-ghost" href="${U('/pratiquer/histoire-du-tir-a-l-arc/')}">Histoire du tir à l'arc</a></p>
 </div></section>
 <section class="section section-tint"><div class="wrap">
   <div class="section-head"><h2>Pour qui ?</h2></div>
@@ -1453,8 +1621,128 @@ page({
 </div></section>`,
 });
 
+/* =====================================================================
+   Histoire du tir à l'arc (data/histoire-generale.json, source unique) et crédits des images
+   (data/credits-images.json). Page affichée si « valide: true », ou dans l'aperçu si « relecture: true » (avec la
+   bannière de relecture) ; sinon, en production, l'ancienne page data/pages/pratiquer/histoire-du-tir-a-l-arc.md.
+   Images : hébergées dans le site (src/assets/img/histoire/), jamais de lien vers un fichier tiers, légende et crédit
+   visibles sous chaque image. Contrôle des licences : tools/verifier-images.py (circuit C).
+   ===================================================================== */
+const HG_URL = '/pratiquer/histoire-du-tir-a-l-arc/';
+const lireOpt = f => { const p = path.join(DATA, f); if (!fs.existsSync(p)) return null; try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { errors.push(`data/${f} illisible : ${e.message}`); return null; } };
+const HG = lireOpt('histoire-generale.json');
+const CREDITS = (lireOpt('credits-images.json') || {}).images || [];
+const CREDIT = Object.fromEntries(CREDITS.map(c => [c.id, c]));
+const HG_RELECTURE = !!HG && HG.valide !== true && HG.relecture === true && !PROD;
+const HG_AFFICHEE = !!HG && (HG.valide === true || HG_RELECTURE);
+for (const c of CREDITS) {
+  const f = path.join(SRC, String(c.fichier || ''));
+  if (!c.fichier || !fs.existsSync(f)) errors.push(`data/credits-images.json : ${c.id} : fichier « ${c.fichier} » introuvable dans src/`);
+  for (const k of ['alt', 'legende', 'auteur', 'licence_nom', 'source']) if (!String(c[k] || '').trim()) errors.push(`data/credits-images.json : ${c.id} : « ${k} » manquant`);
+}
+const figureHist = id => {
+  const c = CREDIT[id];
+  if (!c) { errors.push(`data/histoire-generale.json : image « ${id} » absente de data/credits-images.json`); return ''; }
+  let t = { w: 0, h: 0 };
+  try { t = imageSize(path.join(SRC, c.fichier)); } catch (e) { errors.push(e.message); }
+  const lic = c.licence_url ? `<a href="${esc(c.licence_url)}" rel="license noopener">${esc(c.licence_nom)}</a>` : esc(c.licence_nom);
+  const adapt = /^cc-by/.test(c.licence) ? ` ${esc(c.modifications)}` : '';
+  return `<figure class="hist-fig">
+  <img src="${U('/' + c.fichier)}" alt="${esc(c.alt)}" width="${t.w}" height="${t.h}" loading="lazy" decoding="async">
+  <figcaption>${esc(c.legende)}<span class="hist-credit">Crédit : ${esc(c.auteur)}, ${lic}, <a href="${esc(c.source)}" rel="noopener">source</a>.${adapt}</span></figcaption>
+</figure>`;
+};
+// Schémas originaux (dessinés ici : aucun fichier SVG dans le dépôt) ; « valide: false » = jamais affiché
+const SCHEMA_OK = id => ((HG && HG.schemas) || []).some(s => s.id === id && s.valide === true);
+const coupe = (s, n) => { const out = []; let l = ''; for (const m of String(s).split(' ')) { if ((l + ' ' + m).trim().length > n && l) { out.push(l); l = m; } else l = (l + ' ' + m).trim(); } if (l) out.push(l); return out; };
+function friseSvg(frise) {
+  const L = 34, lignes = frise.map(f => coupe(f.libelle, L)), hs = lignes.map(l => 30 + l.length * 19);
+  const H = hs.reduce((a, b) => a + b, 0) + 20;
+  let y = 20;
+  const items = frise.map((f, i) => {
+    const y0 = y; y += hs[i];
+    return `<a href="#${esc(f.ancre)}"><circle cx="20" cy="${y0 + 8}" r="7" fill="#b5462e"/><text x="42" y="${y0 + 14}" font-weight="700" fill="#1d4634">${esc(f.date)}</text>${lignes[i].map((l, j) => `<text x="42" y="${y0 + 34 + j * 19}" fill="#222">${esc(l)}</text>`).join('')}</a>`;
+  }).join('');
+  return `<svg class="schema schema-frise" viewBox="0 0 360 ${H}" width="360" height="${H}" role="img" aria-labelledby="frise-t frise-d" font-family="system-ui, sans-serif" font-size="15">
+<title id="frise-t">Frise chronologique du tir à l'arc</title>
+<desc id="frise-d">${esc(frise.map(f => `${f.date} : ${f.libelle}`).join(' ; '))}.</desc>
+<rect width="360" height="${H}" fill="#fbf8f1"/><path d="M20 20 L 20 ${H - 20}" stroke="#7a4b24" stroke-width="4"/>${items}</svg>`;
+}
+const partiesArcSvg = () => `<svg class="schema schema-arc" viewBox="0 0 520 600" width="520" height="600" role="img" aria-labelledby="arc-t arc-d" font-family="system-ui, sans-serif" font-size="19">
+<title id="arc-t">Parties d'un arc classique</title>
+<desc id="arc-d">Schéma d'un arc classique vu de profil : branche supérieure, poignée, fenêtre et repose-flèche, branche inférieure, extrémités, corde et point d'encochage.</desc>
+<rect width="520" height="600" fill="#fbf8f1"/>
+<path d="M150 40 C 205 70, 230 150, 225 250 L 225 350 C 230 450, 205 530, 150 560" fill="none" stroke="#7a4b24" stroke-width="10" stroke-linecap="round"/>
+<rect x="214" y="250" width="26" height="100" rx="8" fill="#3d2a1a"/><path d="M150 40 L 150 560" stroke="#333" stroke-width="2"/>
+<rect x="144" y="292" width="12" height="8" fill="#c0392b"/><path d="M226 300 l 16 0" stroke="#555" stroke-width="4"/>
+<circle cx="150" cy="40" r="6" fill="#7a4b24"/><circle cx="150" cy="560" r="6" fill="#7a4b24"/>
+<g fill="#222">
+<text x="262" y="122">Branche supérieure</text><path d="M257 116 L 222 140" stroke="#888"/>
+<text x="275" y="345">Poignée</text><path d="M270 340 L 241 330" stroke="#888"/>
+<text x="268" y="282">Fenêtre et</text><text x="268" y="304">repose-flèche</text><path d="M264 290 L 244 299" stroke="#888"/>
+<text x="262" y="482">Branche inférieure</text><path d="M257 476 L 222 455" stroke="#888"/>
+<text x="168" y="30">Extrémité</text>
+<text x="20" y="190">Corde</text><path d="M80 186 L 148 200" stroke="#888"/>
+<text x="10" y="380">Point</text><text x="10" y="402">d'encochage</text><path d="M60 365 L 144 300" stroke="#888"/>
+</g>
+<text x="20" y="588" font-size="13" fill="#555">Schéma original, Compagnie d'Arc de Clichy-sous-Bois. Proportions non contractuelles.</text>
+</svg>`;
+if (HG_AFFICHEE) {
+  currentPage = HG_URL;
+  const SRCS = HG.sources || {};
+  const secs = (HG.sections || []).filter(s => s.valide !== false);
+  const bloc = s => {
+    const cles = [...new Set(s.paragraphes.flatMap(p => p.sources || []))];
+    for (const k of cles) if (!SRCS[k]) errors.push(`data/histoire-generale.json : section ${s.id} : source « ${k} » inconnue`);
+    const paras = s.paragraphes.filter(p => p.valide !== false).map(p => `${p.texte ? `<p>${esc(p.texte)}</p>` : ''}${p.image ? figureHist(p.image) : ''}`).join('\n');
+    const schema = s.id === 'sport' && SCHEMA_OK('parties-de-l-arc') ? `<figure class="hist-fig hist-schema">${partiesArcSvg()}<figcaption>Les parties d'un arc classique, celui des Jeux olympiques. Schéma original de la Compagnie.</figcaption></figure>` : '';
+    const sources = cles.filter(k => SRCS[k]).map(k => `<li><a href="${esc(SRCS[k].url)}" rel="noopener">${esc(SRCS[k].titre)}</a></li>`).join('');
+    return `<section id="${esc(s.id)}"><h2>${esc(s.titre)}</h2>
+${paras}
+${schema}
+${sources ? `<details class="hist-sources"><summary>Sources de cette partie</summary><ul>${sources}</ul></details>` : ''}
+</section>`;
+  };
+  const C = HG.conclusion || {};
+  const frise = SCHEMA_OK('frise-chronologique') && (HG.frise || []).length ? `<figure class="hist-fig hist-schema">${friseSvg(HG.frise)}<figcaption>Les grandes dates de cette page. Chaque date renvoie à sa partie.</figcaption></figure>` : '';
+  page({
+    url: HG_URL, title: HG.titre, description: HG.description,
+    crumbs: [['/pratiquer/', 'Pratiquer'], [HG_URL, HG.titre]],
+    body: `${HG_RELECTURE ? `<div class="relecture-banner" role="note"><div class="wrap">${esc(HG.banniere).replace(esc(CONTACT_EMAIL), `<a href="mailto:${esc(CONTACT_EMAIL)}?subject=${encodeURIComponent("Relecture : histoire du tir à l'arc")}">${esc(CONTACT_EMAIL)}</a>`)}</div></div>\n` : ''}${hero({ eyebrow: 'Pratiquer', title: esc(HG.titre), lead: esc(HG.chapo) })}
+<div class="wrap page-grid">
+  <nav class="toc" aria-label="Sur cette page"><ul class="plain">${secs.map(s => `<li><a href="#${esc(s.id)}">${esc(s.titre)}</a></li>`).join('')}<li><a href="#${esc(C.id || 'la-compagnie')}">${esc(C.titre || 'La Compagnie')}</a></li></ul></nav>
+  <div class="prose hist">
+${frise}
+${secs.map(bloc).join('\n')}
+<section id="${esc(C.id || 'la-compagnie')}"><h2>${esc(C.titre || '')}</h2>
+<p>${esc(C.texte || '')} <a href="${U((C.lien || {}).url || '/la-compagnie/')}">${esc((C.lien || {}).texte || 'La Compagnie')}</a></p>
+<p><a class="btn btn-cta btn-lg" href="${U((C.bouton || {}).url || '/nous-rejoindre/')}">${esc((C.bouton || {}).texte || 'Venir nous rencontrer')}</a></p>
+</section>
+<p class="small muted">Images : <a href="${U('/credits-images/')}">crédits et licences</a>. Rédigé le <time datetime="${esc(HG.date_redaction)}">${fmtDate(parseDate(HG.date_redaction, 'data/histoire-generale.json'))}</time>.</p>
+  </div>
+</div>`,
+  });
+}
+// Crédits des images : publiée dès qu'une image sous licence est dans le site (copie de src/assets/)
+if (CREDITS.length) {
+  currentPage = '/credits-images/';
+  page({
+    url: '/credits-images/', title: 'Crédits des images',
+    description: "Auteurs, licences et sources des images historiques publiées sur le site de la Compagnie d'Arc de Clichy-sous-Bois.",
+    crumbs: [['/credits-images/', 'Crédits des images']],
+    body: `${hero({ eyebrow: 'Informations', title: 'Crédits des images', lead: "Les images historiques du site sont dans le domaine public ou sous licence libre. Elles sont hébergées sur ce site, avec leur auteur, leur licence et leur source.", small: true })}
+<div class="wrap prose prose-wide">
+  <ul class="plain credits-list">${CREDITS.map(c => `<li class="card credit-item"><img src="${U('/' + c.fichier)}" alt="${esc(c.alt)}" width="160" height="${(() => { try { const t = imageSize(path.join(SRC, c.fichier)); return Math.round(160 * t.h / t.w); } catch (e) { return 120; } })()}" loading="lazy" decoding="async">
+  <div><h2 class="h3">${esc(c.titre)}</h2>
+  <dl class="defs"><div class="def-row"><dt>Auteur</dt><dd>${esc(c.auteur)}</dd></div><div class="def-row"><dt>Licence</dt><dd>${c.licence_url ? `<a href="${esc(c.licence_url)}" rel="license noopener">${esc(c.licence_nom)}</a>` : esc(c.licence_nom)}</dd></div><div class="def-row"><dt>Source</dt><dd><a href="${esc(c.source)}" rel="noopener">Wikimedia Commons</a> (consultée le <time datetime="${esc(c.recupere_le)}">${fmtDate(parseDate(c.recupere_le, 'data/credits-images.json'))}</time>)</dd></div><div class="def-row"><dt>Modifications</dt><dd>${esc(c.modifications)}</dd></div></dl></div></li>`).join('\n')}</ul>
+  <p class="small muted">Les schémas de la page Histoire du tir à l'arc sont des dessins originaux de la Compagnie.</p>
+</div>`,
+  });
+}
+
 // ---------- Pages permanentes (data/pages) ----------
 for (const s of STATIC) {
+  if (s.url === HG_URL && HG_AFFICHEE) continue;   // remplacée par la page tirée de data/histoire-generale.json
   currentPage = s.url;
   const parentName = (NAV.find(([h]) => h === `/${s.parent}/`) || [, s.parent])[1];
   const cover = s.photo ? grandFormat(s.photo, s.file, 'photo de page') : null;
@@ -1464,7 +1752,7 @@ for (const s of STATIC) {
     author: { '@id': SITE + '/#club', '@type': 'SportsClub', name: NAME }, publisher: { '@id': SITE + '/#club', '@type': 'SportsClub', name: NAME, logo: SITE + '/assets/img/logo.png' },
     ...(cover ? { image: SITE + '/assets/photos/' + largest(cover).rel } : {}) }] : [];
   // {{disciplines}} : disciplines de la Compagnie, lues dans data/disciplines.json (jamais recopiées à la main)
-  const nomsDisc = DISC.disciplines.map(d => (/^tir\b/i.test(d.nom) ? 'le ' : '') + d.nom.charAt(0).toLowerCase() + d.nom.slice(1));
+  const nomsDisc = DISC_CIE.map(d => (/^tir\b/i.test(d.nom) ? 'le ' : '') + d.nom.charAt(0).toLowerCase() + d.nom.slice(1));
   const listeDisc = nomsDisc.length > 1 ? `${nomsDisc.slice(0, -1).join(', ')} et ${nomsDisc[nomsDisc.length - 1]}` : nomsDisc.join('');
   // « album: /actualites/AAAA/nom/ » : la page reprend la galerie de cet album (mêmes photos validées, même visionneuse)
   const album = s.album ? POSTS.find(x => x.url === String(s.album).trim()) : null;
@@ -1607,6 +1895,7 @@ const form = KEY && CONTACT_EMAIL ? `<form class="form card" id="contact-form" a
   <button class="btn btn-cta" type="submit">Envoyer</button>
   <div class="form-echec" role="alert" hidden><p><strong>Le message n'a pas pu être envoyé.</strong> Vérifiez votre connexion et réessayez, ou écrivez-nous directement à ${mailA()}.</p><p>${mailBtn('Message depuis le site')}</p></div>
   <p class="small muted">Les informations saisies sont utilisées uniquement pour répondre à votre demande. Elles sont transmises par un prestataire de formulaire (Web3Forms) à la Compagnie. Pour en savoir plus ou demander la suppression, consultez la <a href="${U('/confidentialite/#formulaire-de-contact')}">politique de confidentialité</a> ou écrivez à ${mailA()}.</p>
+  ${phrasesDelais().length ? `<p class="small muted">${phrasesDelais().map(esc).join(' ')}</p>` : ''}
   <p class="small muted">Un problème avec le formulaire ? Écrivez à ${mailA()}.</p>
 </form>` : `<div class="card"><h2>Écrire à la Compagnie</h2><p>Le plus simple : un e-mail à ${mailA()}.</p>${CONTACT_EMAIL ? `<p><a class="btn btn-cta" href="${mailHref("Demande d'information")}" data-sujet>${I.mail} Envoyer un e-mail</a></p>` : ''}${opt('', 'web3forms').replace('<p>', '<p class="small">')}</div>`;
 page({
@@ -1642,6 +1931,14 @@ page({
 // ---------- Mentions légales ----------
 currentPage = '/mentions-legales/';
 const ML = CLUB.mentions_legales;
+// Propositions en attente de validation (« valide: false ») : rien d'affiché, aucun marqueur ; la production reste
+// bloquée tant que le champ définitif (siege_social_adresse_publiable, responsable_publication) est vide.
+const proposition = (o, texte, label) => { if (!o) return ''; if (o.valide === true) return texte; aConfirmer(label); return ''; };
+const SIEGE_P = ML.siege_social_propose, RESP_P = ML.responsable_publication_propose;
+const siegeAff = String(ML.siege_social_adresse_publiable || '').trim() || proposition(SIEGE_P, SIEGE_P && `${SIEGE_P.libelle}, ${SIEGE_P.adresse}`, `siège social proposé : ${SIEGE_P && SIEGE_P.libelle}, ${SIEGE_P && SIEGE_P.adresse} (validation du responsable)`);
+const respAff = String(ML.responsable_publication || '').trim() || proposition(RESP_P, RESP_P && `${RESP_P.nom}, ${RESP_P.fonction}`, `responsable de la publication proposé : ${RESP_P && RESP_P.nom}, ${RESP_P && RESP_P.fonction} (à confirmer par lui et par le bureau)`);
+const denomAff = String(ML.denomination_statuts || '').trim() ? `${ML.denomination_statuts}${ML.nom_usage_accord === true ? `, connue sous le nom de ${NAME}` : ''}` : '';
+const declAff = proposition(DECL, DECL && `préfecture de ${DECL.prefecture}, n° ${DECL.numero}, le ${fmtDate(parseDate(DECL.date, 'data/club.json'))} (Journal officiel du ${fmtDate(parseDate(DECL.journal_officiel, 'data/club.json'))})`, `déclaration : préfecture de ${DECL && DECL.prefecture}, n° ${DECL && DECL.numero}, ${DECL && DECL.date}, JO du ${DECL && DECL.journal_officiel} (validation du responsable)`);
 page({
   url: '/mentions-legales/',
   title: 'Mentions légales',
@@ -1654,9 +1951,10 @@ page({
     <div class="def-row"><dt>Association</dt><dd>${esc(NAME)}</dd></div>
     <div class="def-row"><dt>Adresse de la Compagnie</dt><dd>${CLUB.local.adresse.map(esc).join(', ')}</dd></div>
     <div class="def-row"><dt>Contact</dt><dd>${mailA()}</dd></div>
-    ${row('Siège (adresse déclarée en préfecture)', ML.siege_adresse, 'siege')}${row('Numéro RNA', ML.rna, 'rna')}${row('SIRET', ML.siret, 'siret')}${row("Agrément FFTA", ML.agrement_ffta, 'agrement_ffta')}
-    ${row('Responsable de la publication', ML.responsable_publication, 'responsable_publication')}
+    ${row('Dénomination (statuts)', denomAff, 'denomination_statuts')}${row('Siège social', siegeAff, 'siege')}${declAff ? row('Déclaration', declAff, 'declaration') : ''}${row('Représentant légal', ML.representant_legal_statuts, 'representant_legal')}${row('Affiliation', ML.affiliation, 'affiliation')}${row("Numéro d'affiliation FFTA", ML.affiliation_numero, 'affiliation_ffta')}${row('SIREN', ML.siren, 'siren')}${row('SIRET', ML.siret, 'siret')}${row('Numéro RNA', ML.rna, 'rna')}${row("Agrément FFTA", ML.agrement_ffta, 'agrement_ffta')}
+    ${row('Responsable de la publication', respAff, 'responsable_publication')}
   </dl>
+  ${phrasesDelais().length ? `<h2>Délais de réponse et de conservation</h2><ul>${phrasesDelais().map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   <h2>Hébergement</h2>
   <dl class="defs">${row('Hébergeur', ML.hebergeur, 'hebergeur')}${row("Adresse de l'hébergeur", ML.hebergeur_adresse, 'hebergeur_adresse')}</dl>
   <h2>Propriété intellectuelle</h2>
@@ -1687,13 +1985,14 @@ page({
     <div class="def-row"><dt>Données collectées</dt><dd>Votre nom, votre adresse e-mail, le sujet choisi et votre message.</dd></div>
     <div class="def-row"><dt>Finalité</dt><dd>Répondre à votre demande, et rien d'autre : ces données ne sont ni revendues ni utilisées à d'autres fins.</dd></div>
     <div class="def-row"><dt>Prestataire</dt><dd>Web3Forms, service d'envoi de formulaires, qui transmet votre message à la Compagnie par e-mail. La transmission se fait de manière chiffrée (HTTPS).</dd></div>
-    ${row('Durée de conservation', ML.conservation_formulaire, 'conservation_formulaire')}
+    ${row('Durée de conservation', valeurProposee(ML.conservation_formulaire, ML.conservation_formulaire_propose, 'durée de conservation des messages'), 'conservation_formulaire')}
     <div class="def-row"><dt>Cookies</dt><dd>Le formulaire ne dépose aucun cookie.</dd></div>
     <div class="def-row"><dt>Vos droits</dt><dd>Accès, rectification et suppression de vos données : écrivez à ${mailA()}.</dd></div>
   </dl>` : ''}
   <h2 id="resultats-sportifs">Résultats sportifs</h2>
   <p>Les noms des archers figurent dans les comptes rendus de compétition publiés sur ce site (résultats, palmarès et récits d'événements). Les jeunes archers sont cités par leur prénom et l'initiale de leur nom ; aucun numéro de licence, date de naissance ni adresse n'est publié.</p>
   <p>Toute personne peut demander la rectification ou le retrait de son nom en écrivant à ${mailA()}, en indiquant la page concernée. Délai de traitement : ${delaiResultatsHtml()}. Le lien « Demander la rectification ou le retrait », sur les pages de résultats, prépare ce message.</p>
+  ${phrasesDelais().length ? `<h2 id="delais">Délais</h2><ul>${phrasesDelais().map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   <h2>Photos</h2>
   <p>Les albums photo publiés concernent la vie de la Compagnie. Les légendes citent les mineurs au plus par leur prénom et l'initiale de leur nom ; les textes alternatifs des photos ne contiennent aucun nom.</p>
   <h2 id="droit-a-l-image">Droit à l'image</h2>

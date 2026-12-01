@@ -80,7 +80,7 @@ out(`\n  Écrits : ${P.MANIFESTE} et ${P.LISTE_7Z} (ignorés par Git).`);
 // 5. Commande 7-Zip à lancer par le responsable (Terminal du Mac, depuis la racine du projet)
 const date = new Date();
 const jour = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
-let dossier = '/Volumes/<clé USB>', nom = `ciearccsb-prive-${jour}${avecPhotos ? '-photos' : ''}`;
+let dossier = '<dossier de la clé USB>', nom = `ciearccsb-prive-${jour}${avecPhotos ? '-photos' : ''}`;
 if (destination) {
   const d = path.resolve(destination);
   const r = path.relative(ROOT, d);

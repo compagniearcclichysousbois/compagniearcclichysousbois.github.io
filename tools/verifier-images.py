@@ -20,6 +20,10 @@ Une image n'est acceptée que si elle relève de l'un des DEUX circuits :
   B. photo reprise de l'ancien site public (dérogation du 2026-11-29, sans flou) : son chemin et son empreinte figurent
      dans data/provenance-photos.json (champ « publie »), rattachés à une image de https://www.1erecompagniedarcdeclichysousbois.fr/
      (registre produit par tools/ancien-site-photos.py, jamais à la main) ;
+  C. image historique sous licence libre (décision du 2026-12-01) : uniquement sous src/assets/img/histoire/ (et sa copie
+     docs/assets/img/histoire/), enregistrée dans data/credits-images.json avec la même empreinte SHA-256, un auteur,
+     une source https et une licence acceptée (domaine public marqué, CC0, CC BY, CC BY-SA) ; toute autre licence
+     (NC, ND, droits réservés, inconnue), une image sans crédit ou modifiée depuis l'enregistrement est bloquée ;
 et, dans tous les cas :
   1. elle ne correspond à AUCUN original connu (archive et copies de travail hors projet) ;
   2. elle est réellement dans le projet (pas de lien vers un fichier extérieur) ;
@@ -46,6 +50,10 @@ EXT_ACCEPTEES = ('.jpg', '.jpeg', '.png', '.webp')
 MARQUES_IMAGES_FTYP = (b'heic', b'heix', b'heim', b'heis', b'hevc', b'hevx', b'mif1', b'msf1', b'avif', b'avis')
 DOSSIER_PHOTOS = 'docs/assets/photos/'
 DOSSIERS_GRAPHISMES = ('src/assets/img/', 'docs/assets/img/')
+# Circuit C : images historiques sous licence libre, registre des crédits (page /credits-images/)
+DOSSIERS_LICENCE = ('src/assets/img/histoire/', 'docs/assets/img/histoire/')
+REGISTRE_CREDITS = os.path.join(RACINE, 'data', 'credits-images.json')
+LICENCES_ACCEPTEES = ('domaine-public', 'cc0', 'cc-by', 'cc-by-sa')   # fixées ici, jamais lues dans le registre
 # Albums dont le responsable a trié lui-même les photos (« photos triées par moi », avec le dossier) : sans flou.
 # N'ajouter un dossier ici que sur instruction écrite du responsable (voir tools/photos-triees.py, ALBUMS_TRIES).
 DOSSIERS_TRIES = ('docs/assets/photos/2026/bal-des-debutants/',
@@ -194,6 +202,43 @@ def lire_registre_ancien_site():
     return r
 
 
+def lire_credits():
+    """{chemin (src/... et docs/...): entrée} pour les images du registre des crédits (circuit C)."""
+    r = {}
+    if not os.path.exists(REGISTRE_CREDITS):
+        return r
+    try:
+        reg = json.load(open(REGISTRE_CREDITS, encoding='utf-8'))
+    except ValueError as e:
+        sys.exit(f'Registre des crédits illisible ({REGISTRE_CREDITS}) : {e}')
+    for e in reg.get('images', []):
+        f = str(e.get('fichier', '')).strip().lstrip('/')
+        if f:
+            r['src/' + f] = e
+            r['docs/' + f] = e
+    return r
+
+
+def controle_credit(e, h):
+    """Erreurs d'une image du circuit C (licence, crédit complet, empreinte)."""
+    if e is None:
+        return ['IMAGE SANS CRÉDIT : absente de data/credits-images.json (auteur, licence, source, somme de contrôle)']
+    err = []
+    lic = str(e.get('licence', '')).strip().lower()
+    if lic not in LICENCES_ACCEPTEES:
+        err.append(f'LICENCE REFUSÉE « {e.get("licence", "")} » (acceptées : {", ".join(LICENCES_ACCEPTEES)})')
+    manque = [k for k in ('auteur', 'source', 'licence_nom', 'recupere_le', 'alt', 'legende') if not str(e.get(k, '')).strip()]
+    if manque:
+        err.append('crédit incomplet dans data/credits-images.json : ' + ', '.join(manque))
+    if not str(e.get('source', '')).startswith('https://'):
+        err.append('source du crédit absente ou non https')
+    if lic.startswith('cc-by') and not str(e.get('licence_url', '')).startswith('https://'):
+        err.append('adresse de la licence manquante (licence avec attribution)')
+    if str(e.get('sha256', '')).lower() != h:
+        err.append('image modifiée depuis son enregistrement (empreinte différente de data/credits-images.json)')
+    return err
+
+
 def ecrire_manifeste(m):
     entete = ('# Images autorisées dans le dépôt (empreinte SHA-256, chemin, catégorie).\n'
               '# Ne jamais éditer à la main : utiliser  python tools/verifier-images.py --valider ...\n'
@@ -318,7 +363,7 @@ def controle_logo(rel, manif):
     return None
 
 
-def controler(rel, manif, originaux, ancien_site):
+def controler(rel, manif, originaux, ancien_site, credits=None):
     p = os.path.join(RACINE, rel)
     ext = os.path.splitext(rel)[1].lower()
     # Fichier hors projet : lien symbolique, jonction ou raccourci vers un fichier extérieur (ou tout autre lien)
@@ -338,6 +383,12 @@ def controler(rel, manif, originaux, ancien_site):
         return ['ORIGINAL (empreinte identique à un fichier archivé hors projet)']
     if ext not in EXT_ACCEPTEES:
         return [f'format {ext or "(sans extension)"} non autorisé pour une image']
+    if rel.startswith(DOSSIERS_LICENCE):    # circuit C : image historique sous licence libre
+        erreurs = controle_credit((credits or {}).get(rel), h)
+        meta = metadonnees(p)
+        if meta:
+            erreurs.append('métadonnées présentes : ' + ', '.join(meta))
+        return erreurs
     if not (rel.startswith(DOSSIER_PHOTOS) or rel.startswith(DOSSIERS_GRAPHISMES)):
         erreurs.append('emplacement non autorisé (photos : docs/assets/photos/, graphismes : src|docs/assets/img/)')
     if rel in manif:            # circuit A : liste validée (photos floutées, graphismes)
@@ -427,8 +478,10 @@ def main():
     videos = sorted(f for f in liste if os.path.isfile(os.path.join(RACINE, f)) and est_video(os.path.join(RACINE, f)))
     manif = lire_manifeste()
     ancien_site = lire_registre_ancien_site()
+    credits = lire_credits()
     print(f'Mode : {mode}\nImages contrôlées : {len(images)}')
-    print(f'  circuits : {len(manif)} image(s) validée(s) (floutées / graphismes), {len(ancien_site)} fichier(s) de l\'ancien site (registre de provenance)')
+    print(f'  circuits : {len(manif)} image(s) validée(s) (floutées / graphismes), {len(ancien_site)} fichier(s) de l\'ancien site (registre de provenance), '
+          f'{len(credits) // 2} image(s) sous licence libre (registre des crédits)')
     bloque = 0
     # Liens (fichier ou dossier, quelle que soit l'extension) : jamais dans le site ni dans le dépôt
     for rel in sorted(liens):
@@ -438,8 +491,8 @@ def main():
     for rel in videos:
         print(f'  BLOQUÉ  {rel}\n            - VIDÉO INTERDITE : aucune vidéo sur le site ni dans le dépôt (décision du 2026-11-30)'); bloque += 1
     for rel in images:
-        err = controler(rel, manif, originaux, ancien_site)
-        circuit = '' if err else ('  [ancien site]' if rel in ancien_site and rel not in manif else '')
+        err = controler(rel, manif, originaux, ancien_site, credits)
+        circuit = '' if err else ('  [ancien site]' if rel in ancien_site and rel not in manif else '  [licence libre]' if rel.startswith(DOSSIERS_LICENCE) else '')
         print(('  OK      ' if not err else '  BLOQUÉ  ') + rel + circuit + ('' if not err else '\n            - ' + '\n            - '.join(err)))
         bloque += bool(err)
     # Registre privé des autorisations (droit à l'image) : jamais suivi par Git, jamais dans le site publié

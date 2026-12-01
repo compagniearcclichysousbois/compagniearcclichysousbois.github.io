@@ -11,7 +11,7 @@ const { chromium } = require('playwright-core');
 const { lancerNavigateur } = require('./lib/navigateur');
 const BASE = 'http://127.0.0.1:' + (process.env.PORT || 8080);
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, '..', 'references', 'audit-apres'));
-const SHOTS = ['/', '/la-compagnie/', '/pratiquer/', '/pratiquer/enfants/', '/nous-rejoindre/', '/competitions/', '/competitions/2025-2026/', '/competitions/bal-des-debutants/', '/competitions/palmares/', '/actualites/', '/actualites/2026/tae-aulnay/', '/actualites/2026/bal-des-debutants/', '/actualites/2026/', '/pratiquer/histoire-du-tir-a-l-arc/', '/actualites/agenda/', '/contact/', '/mentions-legales/', '/confidentialite/'];
+const SHOTS = ['/', '/la-compagnie/', '/pratiquer/', '/pratiquer/enfants/', '/nous-rejoindre/', '/competitions/', '/competitions/2025-2026/', '/competitions/bal-des-debutants/', '/competitions/palmares/', '/actualites/', '/actualites/2026/tae-aulnay/', '/actualites/2026/bal-des-debutants/', '/actualites/2026/', '/pratiquer/histoire-du-tir-a-l-arc/', '/actualites/agenda/', '/contact/', '/mentions-legales/', '/confidentialite/', '/credits-images/'];
 const VIEWPORTS = [
   ['desktop', { viewport: { width: 1440, height: 900 } }],
   ['tablette', { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true }],
@@ -146,7 +146,8 @@ async function testerVisionneuse(page, name, touch, OUTV, ko) {
         h1: document.querySelectorAll('h1').length,
         noAlt: document.querySelectorAll('img:not([alt])').length,
         smallTargets: [...document.querySelectorAll('main a.btn, main button, .nav-btn, .mobile-cta a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && (r.height < 40 || r.width < 40); }).length,
-        links: [...document.querySelectorAll('a[href]')].map(a => a.href),
+        // liens HTML et liens SVG (frise de l'histoire : href est alors un SVGAnimatedString)
+        links: [...document.querySelectorAll('a[href]')].map(a => typeof a.href === 'string' ? a.href : new URL(a.getAttribute('href'), location.href).href),
         emptyLinks: [...document.querySelectorAll('a[href]')].filter(a => !a.textContent.trim() && !a.getAttribute('aria-label') && !a.querySelector('img[alt]:not([alt=""])')).length,
         // blason : en-tête (chargé tout de suite) et pied de page (chargement différé)
         logos: ['.brand img', '.footer-brand img'].map(s => { const i = document.querySelector(s); return i ? i.src : null; }),

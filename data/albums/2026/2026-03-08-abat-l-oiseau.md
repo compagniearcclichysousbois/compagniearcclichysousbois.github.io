@@ -2,7 +2,7 @@
 type: album
 titre: "L'Abat l'oiseau 2026"
 date: 2026-03-08
-description: "Le 8 mars 2026, Ali SELLAOUTI a abattu l'oiseau et devient Roi de la Compagnie d'Arc de Clichy-sous-Bois pour l'année 2026."
+description: "Le 8 mars 2026, Ali SELLAOUTI a abattu l'oiseau et devient Roy de la Compagnie d'Arc de Clichy-sous-Bois pour l'année 2026."
 selection_validee: true
 photos:
   # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
@@ -60,6 +60,6 @@ legendes:
 
 Dimanche 8 mars 2026, la Compagnie d'arc de Clichy-sous-Bois s'est réunie pour le traditionnel tir de l'Abat l'Oiseau. Dans une ambiance de camaraderie et de passion, c'est finalement **Ali SELLAOUTI** qui a fait tomber l'oiseau !
 
-Par cet exploit, Ali est sacré **Roi de la Compagnie pour l'année 2026**.
+Par cet exploit, Ali est sacré **Roy de la Compagnie pour l'année 2026**.
 
 Toute la Compagnie tient à saluer son adresse et lui souhaite un excellent "règne" sous le signe des valeurs de l'archerie. Vive le Roy !
