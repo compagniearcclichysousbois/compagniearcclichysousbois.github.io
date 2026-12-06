@@ -4,6 +4,8 @@ Ce guide s'adresse à une personne qui n'est pas informaticienne. Il suffit de s
 
 > **Règle d'or pour les jeunes (catégories U11, U13, U15, U18)** : on écrit **le prénom et l'initiale du nom**, jamais le nom complet. Exemple : `Alexis S.` et non le nom de famille entier. Le site refuse de se générer si cette règle n'est pas respectée.
 >
+> Exception unique (décision du responsable du 2026-12-06) : dans `data/resultats/2026/2026-12-05-esbly.md`, quatre enfants U11 sont cités par leur prénom seul (initiale inconnue, feuille d'autorisation parentale signée). Le build n'admet cette exception que pour ce fichier et les quatre prénoms de `PRENOM_SEUL` (`tools/build.js`).
+>
 > **Photos : deux circuits.**
 > - **Photos reprises de l'ancien site public** (www.1erecompagniedarcdeclichysousbois.fr) : publiées autrefois par la Compagnie avec le consentement des personnes, elles ne sont **pas floutées**. Elles sont reprises telles que l'ancien site les montrait, sans métadonnées, et enregistrées dans le registre de provenance `data/provenance-photos.json` (section 5 bis).
 > - **Toute autre photo** (nouvelles photos, archives jamais mises en ligne, photos en attente, photos d'autres clubs) : tout visage est flouté par défaut ; seuls restent nets les visages désignés de personnes de la Compagnie dont l'autorisation est signée (registre privé work/consentements.json), jamais une personne d'un autre club ; rien n'est publié sans validation (section 5).
@@ -13,6 +15,8 @@ Ce guide s'adresse à une personne qui n'est pas informaticienne. Il suffit de s
 ---
 
 ## 1. Ajouter un résultat de compétition
+
+Sans photos, la fiche de résultat suffit : elle apparaît dans /competitions/ et sur la page de sa saison. Ne créez pas d'actualité (voir section 2).
 
 ### Étape 1 — Créer le fichier
 
@@ -121,7 +125,7 @@ Le récit de la journée, en paragraphes séparés par une ligne vide.
 - La première photo de la liste sert d'image de couverture.
 - `01` désigne les fichiers `01-480.webp`, `01-960.webp` et `01-1600.webp` (produits par le floutage, ou par `tools/ancien-site-photos.py traiter` pour une photo de l'ancien site).
 - `photos_en_attente:` sert seulement de mémo (photos qui attendent un accord) : elles ne sont jamais publiées. **Pour en publier une** après accord : selon son origine, floutez-la et validez-la (section 5) ou traitez-la comme photo de l'ancien site (section 5 bis), puis déplacez sa ligne vers `photos:`.
-- Une **actualité sans photos** se range dans `data/actualites/AAAA/` avec `type: actualite`.
+- Règle du 2026-12-06 (décision du responsable) : une actualité n'existe que si des photos sont fournies, et elle prend alors la forme d'un album (`data/albums/AAAA/`). Sans photos, on ajoute seulement la fiche de résultat (`data/resultats/AAAA/`, section 1). On ne crée plus de fichier dans `data/actualites/`. Les actualités anciennes déjà validées y restent.
 
 ---
 

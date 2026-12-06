@@ -54,7 +54,7 @@ Nos Champions en Individuel :
 
 🥇 **Yves LESAINT (S3 Arc à Poulies - 50m) :** **Champion Départemental !** Un titre amplement mérité pour notre spécialiste de l'arc à poulies.
 
-🥈 **Anes S. (U21 Arc Classique - 70m) :** **Vice-Champion Départemental !** Une très belle deuxième place chez les jeunes.
+🥈 **Anes SELLAOUTI (U21 Arc Classique - 70m) :** **Vice-Champion Départemental !** Une très belle deuxième place chez les jeunes.
 
 🥈 **Ali SELLAOUTI (S1 Arc Classique - 70m) :** **Vice-Champion Départemental !** Un superbe parcours qui le propulse sur la deuxième marche du podium.
 

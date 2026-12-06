@@ -10,6 +10,7 @@ Sur le Mac, la commande Python est `python3`.
 ```
 node tools/build.js                 # aperçu (les [À COMPLÉTER] sont visibles), écrit dans docs/
 node tools/build.js --production    # version publiable : échoue s'il reste une information bloquante
+node tools/test-build-production.js # test d'intégration du build de production (copie isolée, sans catégorie B)
 PORT=8081 node tools/serve.js       # aperçu local sur http://127.0.0.1:8081/ (dossier docs/ uniquement ; 8080 par défaut, occupé sur le Mac)
 python tools/serveur-local.py       # aperçu local sur http://127.0.0.1:8000/ avec les types de GitHub Pages (image/webp…) ; ne pas utiliser « python -m http.server »
 python tools/verifier-images.py     # contrôle des images AVANT CHAQUE COMMIT (aussi lancé, en mode --site, par le build)
@@ -73,5 +74,20 @@ Pour ajouter un contenu : voir **[AJOUTER_UN_RESULTAT.md](AJOUTER_UN_RESULTAT.md
 Champs obligatoires, format des dates, rangement par année, disciplines et niveaux connus, photos validées
 (contrôle bloquant `tools/verifier-images.py --site`), albums liés, prénom + initiale pour les catégories U11 à U18, noms protégés (liste locale `data/local/noms-proteges.txt`),
 absence de téléphone / mot de passe / e-mail autre que celui de la Compagnie, liens internes, images et ancres, aucun lien ni image vers un fichier extérieur au site (chemin absolu, `file:`, `..`, lien symbolique), petites images jamais en couverture ni en bandeau. En `--production` : aucun marqueur [À COMPLÉTER] ou [À CONFIRMER] dans les pages, sélections photo validées (`selection_validee: true`).
+
+### Build de production sans risque pour docs/
+
+`node tools/build.js --production` génère et contrôle le site dans un dossier temporaire, hors du projet, par un
+processus enfant (`tools/lib/production.js`). `docs/` n'est remplacé qu'après un succès complet, et seulement si la
+sortie contient les fichiers attendus (accueil, 404, mentions légales, `sitemap.xml`, `robots.txt`, CSS, JS, blason,
+au moins 10 pages). `docs/assets/photos/` et `docs/assets/videos/` sont conservés. Un échec, un plantage, un Ctrl+C ou un
+SIGTERM laisse `docs/` intact et supprime le dossier temporaire. Après un arrêt brutal (kill -9), le dossier abandonné
+est supprimé au lancement suivant. L'aperçu (sans `--production`) écrit toujours directement dans `docs/`.
+
+`node tools/test-build-production.js` le vérifie sur une copie isolée des fichiers suivis par Git (aucun fichier de la
+catégorie B, registres remplacés par des registres fictifs) : (a) un échec ne modifie pas `docs/`, (b) un succès avec
+des données fictives complètes remplace `docs/` et produit `sitemap.xml`, (c) le dossier temporaire est supprimé après
+un plantage, un Ctrl+C, un SIGTERM ou un kill -9, (d) `docs/` n'est jamais remplacé par un dossier vide ou incomplet.
+Le projet n'est jamais modifié. À lancer après toute modification de `tools/build.js` ou `tools/lib/production.js`.
 
 L'adresse e-mail publique est lue dans `data/club.json` (`email_contact`) ou dans la variable d'environnement `CONTACT_EMAIL`.

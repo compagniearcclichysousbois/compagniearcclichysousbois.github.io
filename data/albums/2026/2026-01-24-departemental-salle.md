@@ -26,8 +26,8 @@ legendes:
 
 Résultats du week-end du Championnat départemental 93 en salle (Arena de Gagny, 24 et 25 janvier 2026) : trois titres de vice-champion pour la Compagnie.
 
-- Christine PETOT : vice-championne
-- Anes S. : vice-champion
+- Christine PETOT (S3 Femme Arc à Poulies) : vice-championne
+- Anes SELLAOUTI : vice-champion
 - Alexis S. : vice-champion
 
 Tous les résultats : [ianseo.net](https://www.ianseo.net/Details.php?toId=25536)

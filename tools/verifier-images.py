@@ -15,7 +15,7 @@ Une image n'est acceptée que si elle relève de l'un des DEUX circuits :
   A. photo floutée validée (ou graphisme) : son empreinte SHA-256 et son chemin figurent dans tools/images-validees.txt
      (uniquement après validation album par album) ;
      variante « photo-triee » (décision du 2026-11-30) : photo triée par le responsable lui-même, publiée SANS flou,
-     acceptée UNIQUEMENT dans les dossiers de DOSSIERS_TRIES (aujourd'hui : Bal des débutants 2026 et Beursault départemental du 29/03/2025), produite par
+     acceptée UNIQUEMENT dans les dossiers de DOSSIERS_TRIES (aujourd'hui : Bal des débutants 2026, Beursault départemental du 29/03/2025, Esbly du 05/12/2026 et Saint-Georges au Perreux du 06/12/2026), produite par
      tools/photos-triees.py ; partout ailleurs une photo « photo-triee » est bloquée ;
   B. photo reprise de l'ancien site public (dérogation du 2026-11-29, sans flou) : son chemin et son empreinte figurent
      dans data/provenance-photos.json (champ « publie »), rattachés à une image de https://www.1erecompagniedarcdeclichysousbois.fr/
@@ -57,7 +57,9 @@ LICENCES_ACCEPTEES = ('domaine-public', 'cc0', 'cc-by', 'cc-by-sa')   # fixées 
 # Albums dont le responsable a trié lui-même les photos (« photos triées par moi », avec le dossier) : sans flou.
 # N'ajouter un dossier ici que sur instruction écrite du responsable (voir tools/photos-triees.py, ALBUMS_TRIES).
 DOSSIERS_TRIES = ('docs/assets/photos/2026/bal-des-debutants/',
-                  'docs/assets/photos/2025/tir-departemental-beursault/')   # décision écrite du 2026-11-30
+                  'docs/assets/photos/2025/tir-departemental-beursault/',   # décision écrite du 2026-11-30
+                  'docs/assets/photos/2026/esbly/',   # décision écrite du 2026-12-06
+                  'docs/assets/photos/2026/saint-georges-le-perreux/')   # décision écrite du 2026-12-06
 # Originaux : l'archive hors projet (copies de travail comprises) ; les anciens emplacements du projet,
 # désormais vides, restent surveillés au cas où un original y serait remis.
 SOURCES_ORIGINAUX = [d for d in [ARCHIVE] if d] + [os.path.join(RACINE, 'work', 'sources'), os.path.join(RACINE, 'photos-en-attente'),

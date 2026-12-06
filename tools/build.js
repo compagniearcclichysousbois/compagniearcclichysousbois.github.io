@@ -15,11 +15,22 @@ const { esc, parseFrontMatter, markdown, plain, imageSize } = require('./lib/uti
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
 const SRC = path.join(ROOT, 'src');
-const OUT = path.join(ROOT, 'docs');
+const DOCS = path.join(ROOT, 'docs');
+const PROD = process.argv.includes('--production');
+// --production : un processus parent (tools/lib/production.js) fait générer et contrôler le site dans un dossier
+// TEMPORAIRE (hors du projet) par un processus enfant, puis ne remplace docs/ qu'en cas de succès complet.
+// Un échec, un plantage ou une interruption laisse docs/ intact. L'aperçu écrit directement dans docs/, comme avant.
+const PRODUCTION = require('./lib/production');
+const SORTIE_ENFANT = PROD ? PRODUCTION.sortieEnfant() : null;
+if (PROD && !SORTIE_ENFANT) {
+  require('./lib/prive').exigerRegistres(ROOT, 'Génération de docs/');
+  PRODUCTION.lancer(__filename, ROOT, process.argv.slice(2)).then(code => process.exit(code));
+  return;   // le parent ne génère rien lui-même
+}
+const OUT = SORTIE_ENFANT || DOCS;
 // Seule source des photos publiées : les copies FLOUTÉES et VALIDÉES (listées dans tools/images-validees.txt).
 // Ce dossier est conservé lors du nettoyage de docs/. Les originaux restent hors du projet.
-const PHOTOS = path.join(OUT, 'assets', 'photos');
-const PROD = process.argv.includes('--production');
+const PHOTOS = path.join(DOCS, 'assets', 'photos');
 // Garde-fou (SYNC-PC-MAC.md) : sans le registre privé (data/local/noms-proteges.txt, work/consentements.json), les
 // contrôles des noms protégés et des textes alternatifs seraient sautés : aucune génération de docs/.
 require('./lib/prive').exigerRegistres(ROOT, 'Génération de docs/');
@@ -376,7 +387,9 @@ function walk(dir) {
     return e.isDirectory() ? walk(p) : e.name.endsWith('.md') ? [p] : [];
   });
 }
-const rel = p => path.relative(ROOT, p).replace(/\\/g, '/');
+// En --production, les fichiers du dossier temporaire sont nommés comme leur futur emplacement dans docs/
+const enDocs = p => (PROD && (p === OUT || p.startsWith(OUT + path.sep)) ? path.join(DOCS, path.relative(OUT, p)) : p);
+const rel = p => path.relative(ROOT, enDocs(p)).replace(/\\/g, '/');
 
 function loadCollection(sub, type, required) {
   const items = [];
@@ -425,13 +438,17 @@ const MINOR_CAT = /^U(11|13|15|18)/i;
 // (personne majeure aujourd'hui, y compris pour un résultat obtenu en catégorie jeune). Exception limitée à ces noms.
 const NOMS_DECIDES = (() => { const f = path.join(DATA, 'local', 'noms-proteges.txt'); return fs.existsSync(f) ? new Set(fs.readFileSync(f, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('=')).map(l => l.replace(/^=\s*/, '').toLowerCase())) : new Set(); })();
 const SHORT_NAME = /^[A-ZÀ-ÖØ-Ý][\p{L}'-]+(?: [A-ZÀ-ÖØ-Ý][\p{L}'-]+)* [A-ZÀ-ÖØ-Ý]\.$/u;
+// Décision du responsable du 2026-12-06 : prénom seul, sans initiale (U11, feuille d'autorisation parentale signée,
+// initiale inconnue), admis pour ces quatre prénoms dans cette seule fiche. Ailleurs, la règle prénom + initiale reste.
+const PRENOM_SEUL = { 'data/resultats/2026/2026-12-05-esbly.md': new Set(['Joana', 'Dumitru', 'Kyran', 'Arthur']) };
+const prenomSeulAdmis = (r, p) => Boolean(PRENOM_SEUL[r.file] && PRENOM_SEUL[r.file].has(String(p.archer).trim()));
 for (const r of RESULTS) {
   if (r.niveau && !NIVEAUX[r.niveau]) errors.push(`${r.file} : niveau « ${r.niveau} » inconnu (valeurs possibles : ${Object.keys(NIVEAUX).join(', ')})`);
   r.podiums = Array.isArray(r.podiums) ? r.podiums : [];
   r.podiums.forEach((p, i) => {
     if (typeof p !== 'object' || !p.archer) { errors.push(`${r.file} : podium n°${i + 1} sans « archer: »`); return; }
     if (p.place === undefined || p.place === '') errors.push(`${r.file} : podium de ${p.archer} sans « place: »`);
-    if (p.categorie && MINOR_CAT.test(p.categorie) && !SHORT_NAME.test(p.archer) && !NOMS_DECIDES.has(String(p.archer).trim().toLowerCase())) {
+    if (p.categorie && MINOR_CAT.test(p.categorie) && !SHORT_NAME.test(p.archer) && !NOMS_DECIDES.has(String(p.archer).trim().toLowerCase()) && !prenomSeulAdmis(r, p)) {
       errors.push(`${r.file} : ${p.archer} est en catégorie ${p.categorie} (mineur) — n'écrire que le prénom et l'initiale du nom, par ex. « Alexis S. »`);
     }
   });
@@ -583,7 +600,7 @@ for (const p of POSTS) {
          parole: false               (true si une parole est audible -> sous-titres obligatoires)
          sous_titres: 2026/bal-des-debutants/bal-2026-extrait.vtt     (WebVTT, dans docs/assets/videos/)
    ===================================================================== */
-const VIDEOS_DIR = path.join(OUT, 'assets', 'videos');
+const VIDEOS_DIR = path.join(DOCS, 'assets', 'videos');
 const VIDEO_MAX = 20 * 1000 * 1000;
 const VIDEOS_REEL = (() => { try { return fs.realpathSync(VIDEOS_DIR); } catch (e) { return VIDEOS_DIR; } })();
 const dansVideos = p => { try { return (fs.realpathSync(p) + path.sep).toLowerCase().startsWith((VIDEOS_REEL + path.sep).toLowerCase()); } catch (e) { return false; } };
@@ -888,12 +905,14 @@ function seanceSteps() {
     ${opt(SORTIE_TEXTE, 'depart_seul')}`)}
 </ol>`;
 }
+// Place en toutes lettres : « 1re » pour une catégorie féminine (code finissant par F : U18F, S3F…), « 1er » sinon
+const placeTexte = (place, categorie) => +place === 1 ? (/F$/i.test(String(categorie || '').trim()) ? '1re' : '1er') : `${place}e`;
 function podiumList(r, max = 99) {
   const pods = r.podiums.slice().sort((a, b) => (+a.place || 99) - (+b.place || 99)).slice(0, max);
   return pods.map(p => {
     const n = +p.place;
     const medal = n === 1 ? 'or' : n === 2 ? 'argent' : n === 3 ? 'bronze' : '';
-    const place = n ? (n === 1 ? '1er' : `${n}e`) : esc(p.place);
+    const place = n ? placeTexte(n, p.categorie) : esc(p.place);
     return `<li class="pod" data-cat="${esc(p.categorie || '')}"><span class="pod-place${medal ? ' pod-' + medal : ''}">${place}</span><span class="pod-main"><strong>${esc(p.archer)}</strong>${p.titre ? ` — ${esc(p.titre)}` : ''}<span class="pod-meta">${[p.categorie, p.arme, p.distance, p.score ? p.score + ' pts' : '', p.note].filter(Boolean).map(esc).join(' · ')}</span></span></li>`;
   }).join('');
 }
@@ -1015,8 +1034,9 @@ const ctaBand = () => `<section class="cta-band"><div class="wrap cta-in">
    ===================================================================== */
 // Nettoyage de docs/, SAUF docs/assets/photos/ (photos floutées validées : source, pas résultat du build).
 // Sous Windows, un fichier ouvert par l'aperçu peut résister : on réessaie, puis on continue.
+// En --production, rien à vider : OUT est le dossier temporaire, neuf.
 fs.mkdirSync(OUT, { recursive: true });
-for (const e of fs.readdirSync(OUT)) {
+if (!PROD) for (const e of fs.readdirSync(OUT)) {
   // docs/assets/photos/ et docs/assets/videos/ : fichiers validés un par un (source, pas résultat du build), conservés
   const kids = e === 'assets' ? fs.readdirSync(path.join(OUT, e)).filter(k => k !== 'photos' && k !== 'videos').map(k => path.join(OUT, e, k)) : [path.join(OUT, e)];
   for (const k of kids) {
@@ -1597,7 +1617,7 @@ for (const s of seasons) {
   <div class="results">${rs.map(r => resultCard(r, { headingLevel: 2 })).join('')}</div>
   <p class="muted" data-empty hidden>Aucun résultat ne correspond à ces filtres.</p>
   <nav class="pager" aria-label="Autres saisons">${seasons.filter(x => x !== s).map(x => `<a class="btn btn-ghost" href="${U(`/competitions/${x}/`)}">Saison ${x}</a>`).join('')}</nav>
-  <p class="small muted">Les jeunes archers (catégories U11 à U18), et tout archer dont l'âge n'est pas établi par une feuille de résultats officielle, sont cités par leur prénom et l'initiale de leur nom.</p>
+  <p class="small muted">Les jeunes archers (catégories U11 à U18), et tout archer dont l'âge n'est pas établi par une feuille de résultats officielle, sont cités par leur prénom, accompagné dans la plupart des cas de l'initiale de leur nom.</p>
   ${lienRectif(`Résultats de la saison ${s}`, url)}
 </div></section>`,
   });
@@ -1615,7 +1635,7 @@ page({
   ${CLUB.titres_et_records || !PROD ? `<h2>Records et titres historiques</h2>${CLUB.titres_et_records ? markdown(CLUB.titres_et_records) : opt('', 'titres_et_records')}` : ''}
   ${['national', 'regional', 'departemental', 'concours'].filter(l => podiumsAll.some(p => p.r.niveau === l)).map(l => `<h2>Podiums — ${esc(NIVEAUX[l])}</h2>
   <div class="table-wrap"><table class="palmares"><thead><tr><th scope="col">Saison</th><th scope="col">Compétition</th><th scope="col">Archer</th><th scope="col">Catégorie</th><th scope="col">Résultat</th></tr></thead><tbody>
-  ${podiumsAll.filter(p => p.r.niveau === l).map(p => `<tr><td>${p.r.saison}</td><td><a href="${U(`/competitions/${p.r.saison}/`)}#${anchor(p.r)}">${esc(p.r.titre)}</a></td><td>${esc(p.archer)}</td><td>${esc(p.categorie || '—')}</td><td>${esc(p.titre || (+p.place === 1 ? '1er' : `${p.place}e`))}</td></tr>`).join('')}
+  ${podiumsAll.filter(p => p.r.niveau === l).map(p => `<tr><td>${p.r.saison}</td><td><a href="${U(`/competitions/${p.r.saison}/`)}#${anchor(p.r)}">${esc(p.r.titre)}</a></td><td>${esc(p.archer)}</td><td>${esc(p.categorie || '—')}</td><td>${esc(p.titre || placeTexte(p.place, p.categorie))}</td></tr>`).join('')}
   </tbody></table></div>`).join('')}
   ${lienRectif('Palmarès et records', '/competitions/palmares/')}
 </div></section>`,
@@ -1960,7 +1980,7 @@ page({
   <h2>Propriété intellectuelle</h2>
   <p>Les textes, photos et logos de ce site appartiennent à la ${esc(NAME)} ou à leurs auteurs. Toute reproduction nécessite une autorisation préalable.</p>
   <h2 id="droit-a-l-image">Droit à l'image</h2>
-  <p>Les jeunes archers sont cités uniquement par leur prénom et l'initiale de leur nom, jamais par leur nom complet.</p>
+  <p>Les jeunes archers sont cités uniquement par leur prénom, accompagné dans la plupart des cas de l'initiale de leur nom, jamais par leur nom complet.</p>
   <p>${droitImageTexte()} Pour faire rectifier ou retirer un nom cité dans les résultats, voir la section <a href="${U('/confidentialite/#resultats-sportifs')}">Résultats sportifs</a> de la politique de confidentialité.</p>
 </div></section>`,
 });
@@ -1990,7 +2010,7 @@ page({
     <div class="def-row"><dt>Vos droits</dt><dd>Accès, rectification et suppression de vos données : écrivez à ${mailA()}.</dd></div>
   </dl>` : ''}
   <h2 id="resultats-sportifs">Résultats sportifs</h2>
-  <p>Les noms des archers figurent dans les comptes rendus de compétition publiés sur ce site (résultats, palmarès et récits d'événements). Les jeunes archers sont cités par leur prénom et l'initiale de leur nom ; aucun numéro de licence, date de naissance ni adresse n'est publié.</p>
+  <p>Les noms des archers figurent dans les comptes rendus de compétition publiés sur ce site (résultats, palmarès et récits d'événements). Les jeunes archers sont cités par leur prénom, accompagné dans la plupart des cas de l'initiale de leur nom ; aucun numéro de licence, date de naissance ni adresse n'est publié.</p>
   <p>Toute personne peut demander la rectification ou le retrait de son nom en écrivant à ${mailA()}, en indiquant la page concernée. Délai de traitement : ${delaiResultatsHtml()}. Le lien « Demander la rectification ou le retrait », sur les pages de résultats, prépare ce message.</p>
   ${phrasesDelais().length ? `<h2 id="delais">Délais</h2><ul>${phrasesDelais().map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   <h2>Photos</h2>
@@ -2220,7 +2240,8 @@ if (!ESSAI_OUVERT) {
 // 3. Liens internes et images
 const exists = u => {
   const p = decodeURI(u.split(/[?#]/)[0]).slice(BASE.length);
-  const f = path.join(OUT, p);
+  // Photos et vidéos validées : jamais copiées, elles restent dans docs/assets/ (aussi en --production)
+  const f = /^\/assets\/(?:photos|videos)\//.test(p) ? path.join(DOCS, p) : path.join(OUT, p);
   return fs.existsSync(p.endsWith('/') ? path.join(f, 'index.html') : f);
 };
 for (const f of outFiles) {
@@ -2320,7 +2341,7 @@ const bloquants = list.filter(t => t.bloquant);
 fs.mkdirSync(path.join(ROOT, 'references'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'references', 'a-completer.json'), JSON.stringify(list.map(t => ({ libelle: t.label, bloquant: t.bloquant, pages: [...t.pages] })), null, 1));
 
-console.log(`\n${PROD ? 'Version de PRODUCTION' : 'APERÇU'} généré dans docs/ : ${pages.length} pages, ${Object.keys(REDIRECTS).length} redirections, ${copied.size} fichiers photo utilisés.`);
+console.log(`\n${PROD ? 'Version de PRODUCTION générée dans un dossier temporaire (docs/ pas encore modifié)' : 'APERÇU généré dans docs/'} : ${pages.length} pages, ${Object.keys(REDIRECTS).length} redirections, ${copied.size} fichiers photo utilisés.`);
 if (nonValidees.size) {
   const total = [...nonValidees.values()].reduce((n, l) => n + l.length, 0);
   console.log(`Photos non publiées (ni floutées et validées, ni reprises de l'ancien site) : ${total}, dans ${nonValidees.size} fichier(s) :`);
@@ -2361,4 +2382,4 @@ if (errors.length) {
   console.error(`\n✗ ${errors.length} erreur(s) :\n  - ${errors.join('\n  - ')}`);
   process.exit(1);
 }
-console.log('\n✓ Validation réussie.');
+console.log(PROD ? '\n✓ Validation réussie (remplacement de docs/ par le processus parent).' : '\n✓ Validation réussie.');

@@ -13,7 +13,7 @@ podiums:
     arme: Arc classique
     place: 1
     titre: Champion départemental
-  - archer: "Anes S."
+  - archer: "Anes SELLAOUTI"
     categorie: U21H
     arme: Arc classique
     place: 2

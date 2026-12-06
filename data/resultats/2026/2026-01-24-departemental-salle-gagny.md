@@ -9,9 +9,11 @@ lien_resultats: "https://www.ianseo.net/Details.php?toId=25536"
 album: 2026/departemental-salle
 podiums:
   - archer: "Christine PETOT"
+    categorie: S3F
+    arme: Arc à poulies
     place: 2
     titre: Vice-championne départementale
-  - archer: "Anes S."
+  - archer: "Anes SELLAOUTI"
     place: 2
     titre: Vice-champion départemental
   - archer: "Alexis S."

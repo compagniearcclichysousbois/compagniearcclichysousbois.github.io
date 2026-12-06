@@ -53,7 +53,7 @@ const ALBUMS_ACCORD_REQUIS = ['data/albums/2025/2025-11-11-bal-des-debutants.md'
 const FLOUTEES_VOLONTAIREMENT = path.join(ROOT, 'tools', 'floutees-volontairement.txt');
 // Personnes affichées en initiale dans l'aperçu tant que leur accord personnel n'est pas écrit (D4).
 // Le nom complet est lu dans le registre privé (work/consentements.json, champ nom_prive), jamais écrit ici.
-const INITIALE_SEULEMENT = ['Anes'];
+const INITIALE_SEULEMENT = [];
 // Texte interdit partout dans ce qui serait commité (D2 : aucun lien ni nom de compte Facebook)
 // Les noms de compte et textes interdits sont lus dans le fichier PRIVÉ work/sources-privees.txt (lignes « compte_interdit: … »
 // ou « texte_interdit: … »),

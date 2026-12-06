@@ -48,7 +48,7 @@ Voici en détail les résultats et classements de nos athlètes :
 *Arme & Catégorie :* U18 Homme Arc Classique National
 - *Classement :* 1er
 
-- **Anes S.** — **Médaille d'Argent** 🥈
+- **Anes SELLAOUTI** — **Médaille d'Argent** 🥈
 *Arme & Catégorie :* U21 Homme Arc Classique National
 - *Classement :* 2ème
 

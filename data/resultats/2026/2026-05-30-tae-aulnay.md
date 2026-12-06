@@ -20,7 +20,7 @@ podiums:
     place: 1
     titre: Champion départemental
     distance: "50 m"
-  - archer: "Anes S."
+  - archer: "Anes SELLAOUTI"
     categorie: U21H
     arme: Arc classique
     place: 2

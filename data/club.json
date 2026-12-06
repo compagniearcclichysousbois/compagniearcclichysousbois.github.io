@@ -154,38 +154,31 @@
     "membres": [
       {
         "prenom": "Georges",
-        "nom": "G.",
+        "nom": "GUICHARD",
         "role": "",
         "diplome": "",
-        "accord_personnel": "à obtenir"
+        "accord_personnel": "oui"
       },
       {
         "prenom": "Sandrine",
-        "nom": "L.",
+        "nom": "LOISEAU",
         "role": "",
         "diplome": "",
-        "accord_personnel": "à obtenir"
+        "accord_personnel": "oui"
       },
       {
         "prenom": "Gilbert",
-        "nom": "H.",
+        "nom": "HAVEL",
         "role": "",
         "diplome": "",
-        "accord_personnel": "à obtenir"
+        "accord_personnel": "oui"
       },
       {
         "prenom": "Christine",
-        "nom": "P.",
+        "nom": "PETOT",
         "role": "",
         "diplome": "",
-        "accord_personnel": "à obtenir"
-      },
-      {
-        "prenom": "Michel",
-        "nom": "P.",
-        "role": "",
-        "diplome": "",
-        "accord_personnel": "à obtenir"
+        "accord_personnel": "oui"
       }
     ]
   },

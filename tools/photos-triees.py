@@ -39,6 +39,13 @@ ALBUMS_TRIES = {
     # Tir départemental de Beursault du 29/03/2025 : « photos triées par moi », dossier nommé par le responsable
     # le 2026-11-30 (archivé avec ses empreintes). Ce dossier seulement.
     '2025/tir-departemental-beursault': 'CieArcCsB-2026-11-30/beursault-2025-originaux',
+    # Concours jeune d'Esbly du 05/12/2026 : « photos triées par moi », dossier 2026/esbly nommé par le responsable
+    # le 2026-12-06 (archivé avec ses empreintes). Ce dossier seulement.
+    '2026/esbly': 'CieArcCsB-2026-12-06/esbly-2026-originaux',
+    # Concours de Saint-Georges au Perreux du 06/12/2026 : « photos triées par moi », dossier
+    # 2026/saint-georges-le-perreux nommé par le responsable le 2026-12-06 (2 photos copiées depuis
+    # esbly-2026-originaux, archivées avec leurs empreintes). Ce dossier seulement.
+    '2026/saint-georges-le-perreux': 'CieArcCsB-2026-12-06/saint-georges-le-perreux-2026-originaux',
 }
 
 

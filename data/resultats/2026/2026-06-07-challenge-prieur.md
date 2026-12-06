@@ -1,7 +1,7 @@
 ---
 type: resultat
 titre: "Challenge Prieur 2026"
-date: 2026
+date: 2026-06-07
 discipline: a-completer
 niveau: concours
 lieu: "Bagnolet"

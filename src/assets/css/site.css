@@ -352,6 +352,10 @@ html.lb-ouverte { overflow: hidden; }
 @media (min-width: 760px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
 .footer-brand img { width: 64px; height: 64px; margin-bottom: 1rem; }
 .footer .plain li + li { margin-top: .4rem; }
+/* Liens du bas (Mentions légales, Confidentialité, Crédits des images) : même ligne de base, sans le décalage
+   vertical des colonnes ; sur mobile, zone cliquable d'au moins 44 px de haut */
+.footer .plain.inline li + li { margin-top: 0; }
+@media (max-width: 759px) { .footer .plain.inline a { display: inline-flex; align-items: center; min-height: 44px; } }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-top: 1px solid rgb(255 255 255 / .12); margin-top: 2.5rem; padding-top: 1.25rem; font-size: .875rem; }
 .footer-bottom p { margin: 0; }
 

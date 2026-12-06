@@ -1,9 +1,9 @@
 ---
 type: album
 titre: "Championnat régional Beursault 2026"
-date: 2026
+date: 2026-05-10
 discipline: beursault
-description: "Découvrez les résultats exceptionnels de nos archers au Championnat Régional Beursault. Félicitations à Alexis (U18H), Anes S. (U21H) et Ali (S1H) pour leurs…"
+description: "Découvrez les résultats exceptionnels de nos archers au Championnat Régional Beursault. Félicitations à Alexis (U18H), Anes SELLAOUTI (U21H) et Ali (S1H) pour leurs…"
 selection_validee: true
 photos:
   # sélection validée par l'administrateur du site le 2026-11-30 (photos de l'ancien site, sans flou)
@@ -22,7 +22,7 @@ Un immense bravo à nos trois compétiteurs qui ont porté haut les couleurs de 
 
 **Championnat Régional de tir Beursault**. Après avoir brillamment obtenu leur qualification,
 
-**Alexis S., Anes S. et Ali SELLAOUTI** ont transformé l'essai en montant tous
+**Alexis S., Anes SELLAOUTI et Ali SELLAOUTI** ont transformé l'essai en montant tous
 
 les trois sur le podium !
 
@@ -31,5 +31,5 @@ les trois sur le podium !
 Le niveau était relevé, mais nos archers ont su faire preuve d'une précision exemplaire :
 
 - 🥈 **Alexis S.** : Vice-Champion en catégorie **U18H**.
-- 🥈 **Anes S.** : Vice-Champion en catégorie **U21H**.
+- 🥈 **Anes SELLAOUTI** : Vice-Champion en catégorie **U21H**.
 - 🥉 **Ali SELLAOUTI** : 3ème place (Médaille de bronze) en catégorie **S1H**.
