@@ -1,7 +1,7 @@
 ---
 type: album
 titre: "Saint-Sébastien 2026"
-date: 2026
+date: 2026-01-17
 description: "St Sébastien 2026"
 selection_validee: true
 photos:
