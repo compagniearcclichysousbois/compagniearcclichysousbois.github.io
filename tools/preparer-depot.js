@@ -28,17 +28,15 @@ const URL_PUBLICATION = /^(https:\/\/github\.com\/|git@github\.com:)compagniearc
 /* =====================================================================
    Décisions du responsable appliquées à l'APERÇU PUBLIC (modifier ici, jamais à la main dans la copie)
    ===================================================================== */
-// Photos retirées de la première version tant que le responsable n'a pas répondu (« 07 : flouter N ; 08 : flouter N »).
+// Choix des photos publiées : décision du responsable, source unique data/photos-validees-responsable.json (2026-12-07).
+// Une photo n'est publiée que si son dossier y figure et qu'elle n'en est pas exclue (« sauf »).
+const PV = require('./photos-validees');
+const VALIDEES = PV.lire(ROOT);
+// Photos exclues pour une raison TECHNIQUE (fichier absent, non traité). Les photos exclues par le responsable
+// (« sauf » du fichier de décision) s'y ajoutent ci-dessous : elles passent par le même test de non-fuite (5h).
 // Pour publier une version floutée : mettre { statut: 'floutee' } ET lister ses empreintes (sha256, chemin relatif)
 // dans tools/floutees-volontairement.txt ; le test refuse alors toute autre version du fichier.
 const PHOTOS_SENSIBLES = {
-  '2025/tir-departemental-beursault/beursault-2025-07': { statut: 'exclue', motif: 'mineurs d\'autres compagnies : floutage en attente de désignation' },
-  '2025/tir-departemental-beursault/beursault-2025-08': { statut: 'exclue', motif: 'mineurs d\'autres compagnies : floutage en attente de désignation' },
-  // Bal des débutants 2026 : texte brodé de l'archer d'un autre club à masquer ; traitement impossible sans les originaux
-  // (décision du responsable du 2026-11-30 : retirées de la relecture, elles reviendront après traitement)
-  '2026/bal-des-debutants/bal-2026-02': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
-  '2026/bal-des-debutants/bal-2026-16': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
-  '2026/bal-des-debutants/bal-2026-19': { statut: 'exclue', motif: 'texte brodé d\'un archer d\'un autre club à masquer (originaux absents)' },
   // Photos citées dans un album validé le 2026-11-30 mais absentes de l'ancien site : ni dans le registre de provenance,
   // ni floutées et validées (originaux absents du Mac). Non publiables tant qu'elles ne sont pas traitées.
   '2025/tir-du-roy-de-france/01': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
@@ -47,9 +45,7 @@ const PHOTOS_SENSIBLES = {
   '2026/bouquet-provincial/33': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
   '2026/saint-sebastien/09': { statut: 'exclue', motif: 'absente de l\'ancien site, non floutée (originaux absents)' },
 };
-// Albums exclus même si leur sélection est validée : « accord requis » (enfants d'autres clubs possibles).
-// Les retirer de cette liste seulement quand le responsable aura écrit que l'accord est obtenu.
-const ALBUMS_ACCORD_REQUIS = ['data/albums/2025/2025-11-11-bal-des-debutants.md', 'data/albums/2025/2025-ceremonie-des-merites-sportifs.md'];
+for (const ref of PV.exclues(VALIDEES)) PHOTOS_SENSIBLES[ref] = { statut: 'exclue', motif: `hors du choix du responsable (${PV.FICHIER})` };
 const FLOUTEES_VOLONTAIREMENT = path.join(ROOT, 'tools', 'floutees-volontairement.txt');
 // Personnes affichées en initiale dans l'aperçu tant que leur accord personnel n'est pas écrit (D4).
 // Le nom complet est lu dans le registre privé (work/consentements.json, champ nom_prive), jamais écrit ici.
@@ -204,16 +200,22 @@ const fichiersDeRef = (racinePhotos, ref) => {
   console.log(`  ${walk(DEST).filter(f => !rel(DEST, f).startsWith('.git/')).length} fichiers copiés`);
 
   /* ---------- 2. Exclusions de l'aperçu public ---------- */
-  titre('Exclusions (albums non validés, photos sensibles, bandeau)');
-  for (const a of ALBUMS_ACCORD_REQUIS) if (!fs.existsSync(path.join(DEST, a))) throw new Error(`album « accord requis » introuvable : ${a}`);
+  titre('Exclusions (photos non validées par le responsable, photos sensibles, bandeau)');
+  // docs/assets/photos/.gitignore (dépôt de synchronisation) doit refléter la même décision
+  if (fs.readFileSync(path.join(ROOT, PV.GITIGNORE), 'utf8') !== PV.gitignore(VALIDEES))
+    err(`${PV.GITIGNORE} ne correspond pas à ${PV.FICHIER} : lancer  node tools/photos-validees.js`);
   const exclusions = { albums: [], photos: [], fichiers_retires: 0 };
   const mdFiles = walk(path.join(DEST, 'data')).filter(f => f.endsWith('.md'));
   for (const f of mdFiles) {
     const t = fs.readFileSync(f, 'utf8'), h = enTete(t);
     if (!h) continue;
     const sel = valeur(h, 'selection_validee');
-    const nonValide = (sel !== undefined && sel !== 'true') || ALBUMS_ACCORD_REQUIS.includes(rel(DEST, f));
-    const { texte, partis } = deplacerPhotos(t, ref => nonValide || (PHOTOS_SENSIBLES[ref] && PHOTOS_SENSIBLES[ref].statut === 'exclue'));
+    const refs = listePhotos(h);
+    // « selection_validee » (affichage du build) doit suivre la décision : aucune photo validée dans un album « false »
+    if (sel !== undefined && sel !== 'true' && refs.some(r => PV.estValidee(VALIDEES, r)))
+      err(`${rel(DEST, f)} : « selection_validee: ${sel} » alors que ${PV.FICHIER} valide des photos de cet album`);
+    const nonValide = (sel !== undefined && sel !== 'true') || (refs.length > 0 && !refs.some(r => PV.estValidee(VALIDEES, r)));
+    const { texte, partis } = deplacerPhotos(t, ref => nonValide || !PV.estValidee(VALIDEES, ref) || (PHOTOS_SENSIBLES[ref] && PHOTOS_SENSIBLES[ref].statut === 'exclue'));
     if (!partis.length) continue;
     fs.writeFileSync(f, texte);
     if (nonValide) exclusions.albums.push({ fichier: rel(DEST, f), titre: valeur(h, 'titre'), photos_retirees: partis.length });
@@ -402,6 +404,32 @@ const fichiersDeRef = (racinePhotos, ref) => {
   secrets.forEach(s => err(`secret possible : ${s}`));
   interdits.forEach(s => err(`texte interdit (lien ou compte Facebook) : ${s}`));
   emailsAutres.forEach(e => warn(`adresse e-mail autre que celle de contact : ${e} (${[...emails.get(e)].join(', ')})`));
+  // 5d bis. Noms des sous-dossiers de l'archive des originaux : jamais dans un fichier commité. Ils sont lus dans le
+  // fichier PRIVÉ data/local/sources-archive.json (racine « CieArcCsB-… » et dossiers « …originaux… »), et toute autre
+  // racine « CieArcCsB-… » est aussi refusée. Seul nom admis : le dossier générique des fichiers de l'ancien site.
+  const DOSSIERS_AUTORISES = new Set(['CieArcCsB-ancien-site']);
+  const nomsArchive = new Set();
+  {
+    const fsa = path.join(ROOT, 'data', 'local', 'sources-archive.json');
+    if (!fs.existsSync(fsa)) warn('data/local/sources-archive.json absent : contrôle des noms de dossiers de l\'archive limité au motif « CieArcCsB-… »');
+    else {
+      const sa = JSON.parse(fs.readFileSync(fsa, 'utf8'));
+      const motifs = Object.values(sa.photos_triees || {}).map(v => v.source).concat((sa.ancien_site_sources_locales || {}).motifs || []);
+      for (const m of motifs) for (const seg of m.split('/')) if (!seg.includes('{') && (/^CieArcCsB-/.test(seg) || /originaux/i.test(seg))) nomsArchive.add(seg);
+    }
+  }
+  for (const n of DOSSIERS_AUTORISES) nomsArchive.delete(n);
+  const dossiersArchive = [];
+  for (const f of suivis.filter(x => TEXTE.test(x) || TEXTE.test(path.basename(x)))) {
+    fs.readFileSync(path.join(DEST, f), 'utf8').split(/\r?\n/).forEach((l, i) => {
+      const vus = new Set([...l.matchAll(/CieArcCsB-[A-Za-z0-9_.-]+/g)].map(m => m[0]).filter(n => !DOSSIERS_AUTORISES.has(n)));
+      for (const n of nomsArchive) if (l.includes(n)) vus.add(n);
+      for (const n of vus) dossiersArchive.push(`${f}:${i + 1} « ${n} »`);
+    });
+  }
+  rapport.noms_dossiers_archive = { controles: nomsArchive.size, autorises: [...DOSSIERS_AUTORISES], occurrences: dossiersArchive.length ? dossiersArchive : 'aucune' };
+  dossiersArchive.forEach(s => err(`nom de dossier de l'archive des originaux : ${s}`));
+  console.log(`  noms de dossiers de l'archive : ${nomsArchive.size} contrôlé(s), ${dossiersArchive.length} occurrence(s)`);
   // 5e. Noms : formes protégées (registre privé + noms-proteges.txt) absentes ; inventaire des noms affichés
   const reg = fs.existsSync(path.join(DEST, 'work', 'consentements.json')) ? JSON.parse(fs.readFileSync(path.join(DEST, 'work', 'consentements.json'), 'utf8')) : { personnes: [] };
   const proteges = [];
@@ -444,7 +472,7 @@ const fichiersDeRef = (racinePhotos, ref) => {
   rapport.a_completer_visibles = { occurrences: occ, distincts: todos.size, liste: Object.fromEntries([...todos].sort()) };
   const aConfirmer = pages.filter(f => fs.readFileSync(f, 'utf8').includes('[À CONFIRMER'));
   if (aConfirmer.length) err(`[À CONFIRMER] visible sur ${aConfirmer.length} page(s)`);
-  // 5h. Photos sensibles (Beursault 2025 : 07, 08 ; Bal 2026 : 02, 16, 19) : version floutée volontaire seulement, ou exclusion totale
+  // 5h. Photos sensibles (exclusions techniques et « sauf » du fichier de décision) : version floutée volontaire seulement, ou exclusion totale
   const listeFloutees = new Map();
   if (fs.existsSync(FLOUTEES_VOLONTAIREMENT)) for (const l of fs.readFileSync(FLOUTEES_VOLONTAIREMENT, 'utf8').split(/\r?\n/)) { const m = /^([0-9a-f]{64})\s+(\S+)/.exec(l.trim()); if (m) listeFloutees.set(m[2], m[1]); }
   const manifeste = new Map();

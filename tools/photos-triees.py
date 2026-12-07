@@ -6,8 +6,10 @@ Le responsable trie lui-même les photos avant de les remettre : n'y figurent qu
 l'autorisation est signée (feuille couvrant le site internet et les réseaux sociaux, sans limite de durée)
 ou des adultes qui ont donné leur accord. Ces photos ne passent donc PAS par tools/flouter-photos.py.
 
-PÉRIMÈTRE STRICT : seuls les albums inscrits dans ALBUMS_TRIES ci-dessous relèvent de ce circuit.
-Un album n'y est ajouté que lorsque le responsable a écrit « photos triées par moi » en nommant le dossier.
+PÉRIMÈTRE STRICT : seuls les dossiers validés par le responsable (data/photos-validees-responsable.json, décision
+du 2026-12-07) relèvent de ce circuit, et seulement depuis leur sous-dossier de l'archive, déclaré dans le fichier
+PRIVÉ data/local/sources-archive.json (clé « photos_triees », ignoré par Git, catégorie B) : contrôle technique de
+provenance, pas un choix de photos. Aucun nom de dossier de l'archive n'est écrit dans ce script.
 Tout le reste (anciennes archives jamais publiées, photos en attente 2025-2026, autres clubs…) garde ses règles :
 flou par désignation, ou dérogation de l'ancien site (tools/ancien-site-photos.py).
 La vidéo n'est jamais concernée.
@@ -33,20 +35,17 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHOTOS = os.path.join(RACINE, 'docs', 'assets', 'photos')
 LARGEURS = (480, 960, 1600)
 ARCHIVE = os.environ.get('ARCHIVE_ORIGINAUX') or None   # l'archive des originaux (hors projet) ; aucune valeur par défaut
-# album (AAAA/nom) -> sous-dossier de l'archive des originaux (hors projet) autorisé comme source (chemin relatif)
-ALBUMS_TRIES = {
-    '2026/bal-des-debutants': 'CieArcCsB-2026-11-29/bal-2026-originaux',
-    # Tir départemental de Beursault du 29/03/2025 : « photos triées par moi », dossier nommé par le responsable
-    # le 2026-11-30 (archivé avec ses empreintes). Ce dossier seulement.
-    '2025/tir-departemental-beursault': 'CieArcCsB-2026-11-30/beursault-2025-originaux',
-    # Concours jeune d'Esbly du 05/12/2026 : « photos triées par moi », dossier 2026/esbly nommé par le responsable
-    # le 2026-12-06 (archivé avec ses empreintes). Ce dossier seulement.
-    '2026/esbly': 'CieArcCsB-2026-12-06/esbly-2026-originaux',
-    # Concours de Saint-Georges au Perreux du 06/12/2026 : « photos triées par moi », dossier
-    # 2026/saint-georges-le-perreux nommé par le responsable le 2026-12-06 (2 photos copiées depuis
-    # esbly-2026-originaux, archivées avec leurs empreintes). Ce dossier seulement.
-    '2026/saint-georges-le-perreux': 'CieArcCsB-2026-12-06/saint-georges-le-perreux-2026-originaux',
-}
+DECISION_PHOTOS = os.path.join(RACINE, 'data', 'photos-validees-responsable.json')
+# album (AAAA/nom) -> sous-dossier de l'archive des originaux (hors projet) autorisé comme source (chemin relatif) :
+# lu dans le fichier PRIVÉ data/local/sources-archive.json (clé « photos_triees »), jamais écrit dans le dépôt
+SOURCES_PRIVEES = os.path.join(RACINE, 'data', 'local', 'sources-archive.json')
+
+
+def sources_archive():
+    if not os.path.isfile(SOURCES_PRIVEES):
+        sys.exit('REFUSÉ : data/local/sources-archive.json introuvable (fichier privé, catégorie B : le restaurer '
+                 'depuis la sauvegarde chiffrée, node tools/importer-prive.js)')
+    return {k: v['source'] for k, v in json.load(open(SOURCES_PRIVEES, encoding='utf-8'))['photos_triees'].items()}
 
 
 def sha256(chemin):
@@ -99,13 +98,17 @@ def empreintes_archive(dossier):
 def cmd_traiter(o):
     cfg = json.load(open(os.path.join(RACINE, o.liste), encoding='utf-8'))
     album = cfg.get('album', '')
-    if album not in ALBUMS_TRIES:
-        sys.exit(f'REFUSÉ : l\'album « {album} » n\'est pas déclaré « trié par le responsable » (ALBUMS_TRIES). '
+    valides = json.load(open(DECISION_PHOTOS, encoding='utf-8'))['dossiers']
+    if album not in valides:
+        sys.exit(f'REFUSÉ : le dossier « {album} » n\'est pas validé par le responsable (data/photos-validees-responsable.json). '
                  'Les autres photos restent sous la règle du flou par désignation.')
+    sources = sources_archive()
+    if album not in sources:
+        sys.exit(f'REFUSÉ : aucun sous-dossier de l\'archive déclaré pour « {album} » (data/local/sources-archive.json)')
     if not ARCHIVE or not os.path.isdir(ARCHIVE):
         sys.exit('REFUSÉ : variable d\'environnement ARCHIVE_ORIGINAUX non définie ou dossier introuvable '
                  '(elle doit désigner l\'archive des originaux, hors projet)')
-    source = os.path.join(ARCHIVE, *ALBUMS_TRIES[album].split('/'))
+    source = os.path.join(ARCHIVE, *sources[album].split('/'))
     if os.path.normcase(os.path.abspath(cfg.get('source', ''))) != os.path.normcase(os.path.abspath(source)):
         sys.exit(f'REFUSÉ : source {cfg.get("source")} différente de l\'archive autorisée {source}')
     ref = empreintes_archive(source)

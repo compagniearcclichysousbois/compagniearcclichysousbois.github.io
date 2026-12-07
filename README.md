@@ -20,6 +20,8 @@ python tools/flouter-photos.py detecter|designer|generer --liste work/listes/xxx
 node tools/audit.js                 # audit Playwright (desktop / tablette / mobile) : BLOQUANT si le blason manque ou si la visionneuse photo échoue ; nécessite tools/node_modules et Chrome (sinon Edge ; AUDIT_NAVIGATEUR=chrome|edge pour forcer)
 node tools/ancien-site-recuperer.js                      # relevé en lecture seule des images de l'ancien site public
 python tools/ancien-site-photos.py registre|associer|traiter|rapport   # photos reprises de l'ancien site (sans flou)
+python tools/ancien-site-photos.py traiter --refs AAAA/album/NN … [--essai]   # traitement limité à ces photos ; --essai : à blanc
+node tools/photos-validees.js [--verifier]   # choix du responsable (data/photos-validees-responsable.json) -> docs/assets/photos/.gitignore
 ```
 
 ## Photos : deux circuits
@@ -27,7 +29,7 @@ python tools/ancien-site-photos.py registre|associer|traiter|rapport   # photos 
 - Les **originaux ne sont jamais dans le projet** : ils sont rangés dans l'archive des originaux (hors projet),
   avec leurs sommes de contrôle. Les fichiers téléchargés de l'ancien site y sont aussi rangés (ils peuvent
   contenir des métadonnées).
-  Les scripts qui lisent cette archive (`tools/photos-triees.py`, `tools/ancien-site-photos.py`, `tools/ancien-site-recuperer.js`, et le contrôle des originaux de `tools/verifier-images.py` / `tools/verifier-videos.py`) prennent son dossier dans la variable d'environnement `ARCHIVE_ORIGINAUX`, **sans valeur par défaut** : aucun chemin local n'est écrit dans le dépôt. Exemple (Terminal du Mac) : `export ARCHIVE_ORIGINAUX='<dossier de l'\''archive>'`. Sans cette variable, les scripts de traitement s'arrêtent et les contrôles utilisent les empreintes déjà connues (cache local de `work/`).
+  Les scripts qui lisent cette archive (`tools/photos-triees.py`, `tools/ancien-site-photos.py`, `tools/ancien-site-recuperer.js`, et le contrôle des originaux de `tools/verifier-images.py` / `tools/verifier-videos.py`) prennent son dossier dans la variable d'environnement `ARCHIVE_ORIGINAUX`, **sans valeur par défaut** : aucun chemin local n'est écrit dans le dépôt. Exemple (Terminal du Mac) : `export ARCHIVE_ORIGINAUX='<dossier de l'\''archive>'`. Sans cette variable, les scripts de traitement s'arrêtent et les contrôles utilisent les empreintes déjà connues (cache local de `work/`). Les noms des sous-dossiers de l'archive (sources des photos triées, copies locales de l'ancien site) ne sont pas non plus écrits dans le dépôt : ils sont dans le fichier privé `data/local/sources-archive.json` (ignoré par Git, sauvegardé avec la catégorie B), et `tools/preparer-depot.js` refuse tout nom de dossier de l'archive dans un fichier commité (rapport `noms_dossiers_archive`, seul `CieArcCsB-ancien-site` est admis).
 - **Circuit 1 : photos reprises de l'ancien site public** (www.1erecompagniedarcdeclichysousbois.fr). Elles avaient
   été mises en ligne par la Compagnie avec le consentement des personnes : **pas de flou** (décision du 2026-11-29).
   On reprend la version publiée sur l'ancien site, sans aucune métadonnée, en WebP aux noms neutres. Chaque photo est

@@ -3,18 +3,18 @@ type: album
 titre: "Bal des Débutants 2025"
 date: 2025-11-11
 description: "Tir loisir: Bal des Débutants 11 novembre 2025 Nos archers: Eric, Danielle, Irem, Adeline, Melinda, Anas, Noa, Ferdaws, Sofija, Nathalie, Nuno et Lale ont…"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
-  - 2025/bal-des-debutants/07
-  # accord requis avant publication : enfants d'autres clubs possibles (01, 02, 03, 04, 05, 06)
+  # photos de l'ancien site, sans flou : vérifiées et publiées sous la responsabilité du responsable (décision du 2026-12-07)
   - 2025/bal-des-debutants/01
   - 2025/bal-des-debutants/02
   - 2025/bal-des-debutants/03
   - 2025/bal-des-debutants/04
   - 2025/bal-des-debutants/05
   - 2025/bal-des-debutants/06
+photos_en_attente:
+  # absente de l'ancien site : non publiée
+  - 2025/bal-des-debutants/07
 photos_hors_selection:
 legendes:
   - photo: 2025/bal-des-debutants/01

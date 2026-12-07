@@ -1463,7 +1463,17 @@
    "dhash": "f001c00fc0f8e3c29b5cbb53b6bd7b9d49cc95a26ada684d65a56199659a94ce",
    "nature": "photo",
    "groupe": "3c65089d-81cb-4d72-a524-8f263bd12e2a",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/bal-des-debutants/04",
+     "fichiers": {
+      "docs/assets/photos/2025/bal-des-debutants/04-480.webp": "30eecad55da13f4abf049cdf3f698e25569835f1cbe81d2410aa3dd919891c42",
+      "docs/assets/photos/2025/bal-des-debutants/04-960.webp": "e59777ef4618b7940718547293752545e30cfd2ce54158cf97ebbefdd729b3ce",
+      "docs/assets/photos/2025/bal-des-debutants/04-1600.webp": "98875c214483b6d3b066b8d55310baa11d74706ba651efc9fa740968af6030c2"
+     }
+    }
+   ]
   },
   {
    "id": "68c7b69da9dc",
@@ -1481,7 +1491,17 @@
    "dhash": "ffe7fff3dd4cdfe79ff7df41f7c91dd29a38133fdbc39f60b7a4efaaeeb9f494",
    "nature": "photo",
    "groupe": "4b8e5672-bc59-4827-8f83-37f66dfb7867",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/bal-des-debutants/06",
+     "fichiers": {
+      "docs/assets/photos/2025/bal-des-debutants/06-480.webp": "8749b22a401574a3698c1d6e7cf4d927b7a8e9408397fd18094cbe851366e357",
+      "docs/assets/photos/2025/bal-des-debutants/06-960.webp": "e1d607e52bc58a6a43c85be9905575ee4c771e54b0b1f9eafc095a28feca41df",
+      "docs/assets/photos/2025/bal-des-debutants/06-1600.webp": "3641766f3b9b199552b4d682646fa0f8963da3bddd085fef9af382979d7fa984"
+     }
+    }
+   ]
   },
   {
    "id": "6263d06fd11e",
@@ -1499,7 +1519,17 @@
    "dhash": "f0d874788f1c21aca326a252364b34cfd4c6acf8ab78a727b5f3e56a26b87a96",
    "nature": "photo",
    "groupe": "7bb84504-7a94-4832-ac0e-9a462cf999f3",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/bal-des-debutants/05",
+     "fichiers": {
+      "docs/assets/photos/2025/bal-des-debutants/05-480.webp": "9888a404d43a660f286bb9e5e501649149d33c361bd0e20a042124ca728f782e",
+      "docs/assets/photos/2025/bal-des-debutants/05-960.webp": "33ba9df7c90fa8f74e3154b09490c2aee8bbf648b2d854a229f7df791135a2bf",
+      "docs/assets/photos/2025/bal-des-debutants/05-1600.webp": "6f2b2d6179d52f91921365b248e7a453c8c166192c45cef3d3a5f9a1e70a3436"
+     }
+    }
+   ]
   },
   {
    "id": "e081527f6140",
@@ -1517,7 +1547,17 @@
    "dhash": "ff713fe997f9f1f93c71e3460a46d4d8d6deb24cd356d3dbd19dd3d48ecc8c44",
    "nature": "photo",
    "groupe": "7c77f30b-36bc-49e3-a7f7-cf1e2a777bcd",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/bal-des-debutants/02",
+     "fichiers": {
+      "docs/assets/photos/2025/bal-des-debutants/02-480.webp": "79d27de6689039fe11144bc5a277c26bcec273e39de33382f5a678dc1d516791",
+      "docs/assets/photos/2025/bal-des-debutants/02-960.webp": "bf56430cebd2549aa142ca93d45c5859d1983a823731cd76ce15524cc043eb79",
+      "docs/assets/photos/2025/bal-des-debutants/02-1600.webp": "cb53f90c8358374e524bbd61e6afcceea23150c1f2db8331242ee4f2bf77810a"
+     }
+    }
+   ]
   },
   {
    "id": "7a12920e1f0f",
@@ -1535,7 +1575,17 @@
    "dhash": "003e07a0fe00f880df86d7c3771273366ea6afad9b570dc66b46674ef3463d16",
    "nature": "photo",
    "groupe": "86f8c5b0-88e7-4b9b-afa6-aa579c4ae207",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/bal-des-debutants/01",
+     "fichiers": {
+      "docs/assets/photos/2025/bal-des-debutants/01-480.webp": "a9ba68fe002cac7f28028fbb34191f9868e17deca3841f983b476ea5061910d5",
+      "docs/assets/photos/2025/bal-des-debutants/01-960.webp": "cd5251e4b07c5c3c81af95d47a8e1d67fbd9c2cf1867234afd289b87e91c696f",
+      "docs/assets/photos/2025/bal-des-debutants/01-1600.webp": "7f553372e71d0c25e6d324f2b3b7d1abed13d529d83c834d0aaa161913530339"
+     }
+    }
+   ]
   },
   {
    "id": "daeb11784085",
@@ -1553,7 +1603,17 @@
    "dhash": "c1fff45f3f43e3f0fd09640953919b62cd9165155947db57da5dd639d433e473",
    "nature": "photo",
    "groupe": "9740e89c-2d36-4974-b360-c7f7b6795851",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/bal-des-debutants/03",
+     "fichiers": {
+      "docs/assets/photos/2025/bal-des-debutants/03-480.webp": "167be9d5701f8863074b78583bd1cf79b9d1bbfa978a3403a0140ccfceb1d6c2",
+      "docs/assets/photos/2025/bal-des-debutants/03-960.webp": "c9487b5bfaa73cd25badbc85a987bebad545b0e8cba9a114e80500fe073175a8",
+      "docs/assets/photos/2025/bal-des-debutants/03-1600.webp": "822633cfcac8df183e899622ea4a1621d76a6a6e836a67663cf8991cddd2c79e"
+     }
+    }
+   ]
   },
   {
    "id": "3d2cebf4a68d",
@@ -2207,7 +2267,17 @@
    "dhash": "f922fb02f243fc01fc21bd20f52061206cb04cd04e90739093802bc06780e700",
    "nature": "photo",
    "groupe": "036ab543-2844-475d-9618-b7d7c32cf017",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/03",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/03-480.webp": "b8cbaee23bfa7532e694c4ae33a0419bf3923a32cdad5ee715add32823310579",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/03-960.webp": "a80781ef82ec36bfd8a20603193118ea7b2fa421bbd21950cef8e126b360d3d5",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/03-1600.webp": "9ed762bed625f3a64f7ea79f80377da9ff58122987ab34468f410719e974100e"
+     }
+    }
+   ]
   },
   {
    "id": "6138e3e0da43",
@@ -2225,7 +2295,17 @@
    "dhash": "f439e761f361f360e160e060b06022606cf04cf04cf07ad830f069e06bc027e0",
    "nature": "photo",
    "groupe": "0ef087ba-4e2c-4283-82f7-7ed54abb369e",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/05",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/05-480.webp": "e0cd2b0e0494af5c2f80dc64b37d47f1787152df39aa29d55a1f562b5fd0df07",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/05-960.webp": "23b9c61ac16f025ab9016b14fad7a9b01453d4de5fcab544f9bad9cf418ecacd",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/05-1600.webp": "a11d2d973163736e1ec96b6f3caf89861a6a7e83e64346f4389c30adbdcbd605"
+     }
+    }
+   ]
   },
   {
    "id": "66d90f57cf37",
@@ -2243,7 +2323,17 @@
    "dhash": "ed84e984fb26fb26b926f126f12658661ce42ca675dc754671e66bc26d065c2e",
    "nature": "photo",
    "groupe": "2a1937f7-f102-41b6-a10a-2024d11414c5",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/02",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/02-480.webp": "304d96e1b8394c845f0bfb1547c6c6904d2639f3ccb3e35d4904d61868049554",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/02-960.webp": "b01052c0b09d4ae58cfd5093ea6540450baba73412d060ed5590340483ee3ba7",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/02-1600.webp": "827f52deb936fdd9ac60df1538db84ac91005303410432a993497c4e73c8e6c4"
+     }
+    }
+   ]
   },
   {
    "id": "387e652d7889",
@@ -2261,7 +2351,17 @@
    "dhash": "f5a0e580edc0ee60da60bb207b207b206ab06a706a907390b2306a3062006600",
    "nature": "photo",
    "groupe": "341a4383-9223-4b65-970a-9b75aa0e188f",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/10",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/10-480.webp": "24156d444cb54d706aeb77261cfc7acd784b6a964ccb450a50034b7b50c48f1b",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/10-960.webp": "cfb94a56976a212ab5b73652eeff18af1908d2dd4edc8d8df20f1a904dbd6729",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/10-1600.webp": "42524596afaa18c8effe609b4bbfa0f77299897a0b80475ebf4ef4c7a5961949"
+     }
+    }
+   ]
   },
   {
    "id": "1bbd0fac0e4c",
@@ -2279,7 +2379,17 @@
    "dhash": "f340e530ec18e80cf8067845fc14dc6098609820f52065407560f400ee02fc06",
    "nature": "photo",
    "groupe": "4b918c72-48dd-4db7-8426-4b60ca35b9be",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/04",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/04-480.webp": "23844770f2e1e85ef06af421b6afe75e9cfdaa7cced91a501b9db4f3840de9d7",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/04-960.webp": "455b962a5202922aa267d2cb9add1c47a1d1029fdd9c3cdc96374178ab0c00eb",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/04-1600.webp": "72e43eb65b6826fe4139af0c607a4949203a24a57547a03cff9b7f084b278223"
+     }
+    }
+   ]
   },
   {
    "id": "c3371b1998c8",
@@ -2315,7 +2425,17 @@
    "dhash": "ac05ac853cc41c443c407e447e4671663c249c24953674362522f600ee02ec06",
    "nature": "photo",
    "groupe": "58cbac65-1363-4b1a-99d5-547a580bde6e",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/01",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/01-480.webp": "e07ec74144dd80b8f36400b3689a838c6836043e0e07cebee8e6a487a79e13c5",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/01-960.webp": "b688c0878d69b3bf2afacefc3e7491982cb9a9edcbe5f1d9362a90c999347129",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/01-1600.webp": "e9932fcf9f3f3121b5a54cb540902504801d66438f1c3aaaea15198f86790e26"
+     }
+    }
+   ]
   },
   {
    "id": "fa840ed7e0f7",
@@ -2361,7 +2481,17 @@
    "dhash": "c524c584c4c58764cb248924950033044c344cb44e94729432746bf467043701",
    "nature": "photo",
    "groupe": "6f50e8e3-f988-4fe8-a771-1739d0daa218",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/11",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/11-480.webp": "01133d3b10b7a5178c4c84d3871b506bea01be943db7ee02f89219b20fa892b1",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/11-960.webp": "ad2a632d5058c1e038b014f9e8102d50bfefaeed01c2f8996f19594e8ccb6fd2",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/11-1600.webp": "02b2bc3bffc5d722d55db2a884f46687fb832ebb1f33dac71360b5450e6d5c94"
+     }
+    }
+   ]
   },
   {
    "id": "1adc4fd16357",
@@ -2425,7 +2555,17 @@
    "dhash": "f362f2e2f260b2727871f858e85898e458e40cb02cb027e067a1abc3a867e84d",
    "nature": "photo",
    "groupe": "ff57887d-9751-4d84-8ac5-161887441d03",
-   "reference": true
+   "reference": true,
+   "publie": [
+    {
+     "ref": "2025/ceremonie-des-merites-sportifs/06",
+     "fichiers": {
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/06-480.webp": "e4cd9c19a45c1e3c25ea553308e72651a45b32a3ab6dba77650cad8a1426245b",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/06-960.webp": "553c63ad7ad37590001428753a14fa609cdf4dc7c62b02a9408902f8e295e133",
+      "docs/assets/photos/2025/ceremonie-des-merites-sportifs/06-1600.webp": "ea60a29e83080c3df27ae22348dc967563fbb1c848c56c8bb5c5bb7b12a06326"
+     }
+    }
+   ]
   },
   {
    "id": "f21ff4c07361",

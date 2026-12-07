@@ -1,0 +1,30 @@
+{
+  "_regle": "Décision du responsable du 2026-12-07 : il choisit seul les photos publiées et vérifie lui-même chaque photo. Source unique du choix : un dossier n'est publié que s'il figure ici. « photos » vaut « toutes » ou la liste des noms validés ; « sauf » retire des noms d'un dossier validé en entier. Les contrôles techniques (métadonnées, chemins, originaux, noms de mineurs, secrets) restent obligatoires. Après modification : node tools/photos-validees.js (régénère docs/assets/photos/.gitignore).",
+  "dossiers": {
+    "2025/bal-des-debutants": { "decision": "2026-12-07", "photos": ["01", "02", "03", "04", "05", "06"] },
+    "2025/bouquet-provincial": { "decision": "2026-11-30", "photos": "toutes" },
+    "2025/ceremonie-des-merites-sportifs": { "decision": "2026-12-07", "photos": ["01", "02", "03", "04", "05", "06", "07", "09", "10", "11"] },
+    "2025/challenge-michel-vicomte": { "decision": "2026-11-30", "photos": "toutes" },
+    "2025/championnat-de-france-beursault": { "decision": "2026-11-30", "photos": "toutes" },
+    "2025/championnats-departementaux-tae": { "decision": "2026-11-30", "photos": "toutes" },
+    "2025/tir-departemental-beursault": { "decision": "2026-11-30", "photos": "toutes", "sauf": ["beursault-2025-07", "beursault-2025-08"] },
+    "2025/tir-du-roy-de-france": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/abat-l-oiseau": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/bal-des-debutants": { "decision": "2026-11-30", "photos": "toutes", "sauf": ["bal-2026-02", "bal-2026-16", "bal-2026-19"] },
+    "2026/bouquet-provincial": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/challenge-prieur": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/championnat-de-france-tae": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/championnat-regional-beursault": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/championnat-regional-tae": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/departemental-beursault": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/departemental-salle": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/departemental-tae-national-sevran": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/esbly": { "decision": "2026-12-06", "photos": ["esbly-2026-17", "esbly-2026-27", "esbly-2026-33"] },
+    "2026/roy-de-la-famille": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/saint-georges-le-perreux": { "decision": "2026-12-06", "photos": ["saint-georges-le-perreux-2026-48", "saint-georges-le-perreux-2026-49"] },
+    "2026/saint-sebastien": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/tae-aulnay": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/tir-du-roy-de-france": { "decision": "2026-11-30", "photos": "toutes" },
+    "2026/trophee-jean-valjean": { "decision": "2026-11-30", "photos": "toutes" }
+  }
+}

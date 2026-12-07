@@ -13,6 +13,14 @@ toute autre photo suit le circuit des photos floutées (tools/flouter-photos.py 
                                                  #    c'est-à-dire la sélection) ; les photos sorties de la sélection sont retirées du site
   python tools/ancien-site-photos.py rapport     # 5. albums de l'ancien site par année, photos hors périmètre
 
+  traiter --refs AAAA/album/NN …                 # seulement ces photos ; les autres publications restent intactes
+  traiter --essai                                # essai à blanc : affiche ce qui serait fait, n'écrit rien
+
+Garde-fou de « traiter » : rien n'est écrit ni retiré si le fichier de l'ancien site d'une photo concernée manque dans
+l'archive des originaux (<ARCHIVE_ORIGINAUX>/CieArcCsB-ancien-site/AAAA-MM-JJ/<sha256>.<ext>) ou n'a pas l'empreinte
+du registre. Sans --refs, la passe complète retire du site toute photo non retraitée : elle exige donc des sources
+conformes pour toutes les photos de la sélection ET toutes les photos déjà publiées.
+
 Le registre est la seule source des photos de ce circuit : tools/verifier-images.py n'accepte une photo non floutée
 que si son chemin et son empreinte SHA-256 y figurent, rattachés à une image de l'ancien site.
 Dépendances : Python 3, Pillow, numpy.
@@ -37,13 +45,10 @@ LARGEURS = (480, 960, 1600)
 SEUIL = 40          # distance de Hamming maximale (sur 256 bits) pour considérer deux images comme identiques
 ANS_MAX = 5         # au-delà : album « ancien », pas de publication sans accord s'il contient des mineurs probables
 PETITE = 480        # côté le plus court (px) en dessous duquel une photo ne sert qu'en vignette ou en galerie (cf. tools/build.js)
-# Copies locales non floutées, chemins relatifs à l'archive des originaux (hors projet), où chercher la photo « AAAA/album/NN » d'un album
-SOURCES_LOCALES = [
-    'CieArcCsB-travail/sources/{a}/{alb}/{n}.*',
-    'CieArcCsB-2026-11-29/lot-2/copie/work/sources/{a}/{alb}/{n}.*',
-    'CieArcCsB-2026-11-29/photos/{a}/{alb}/{n}-*.webp',
-    'CieArcCsB-2026-11-29/lot-2/copie/photos-en-attente/{a}/{alb}/{n}-*.webp',
-]
+# Copies locales non floutées où chercher la photo « AAAA/album/NN » d'un album : motifs relatifs à l'archive des originaux
+# (hors projet), lus dans le fichier PRIVÉ data/local/sources-archive.json (clé « ancien_site_sources_locales »),
+# jamais écrits dans le dépôt
+SOURCES_PRIVEES = os.path.join(RACINE, 'data', 'local', 'sources-archive.json')
 # Contextes où des mineurs sont probables (à confirmer par un responsable : on ne devine jamais un âge)
 MINEURS_PROBABLES = re.compile(r'bal-des-debutants|debutant|jeune|ecole|merites|ceremonie', re.I)
 
@@ -191,9 +196,16 @@ def archive():
     return ARCHIVE
 
 
+def sources_locales():
+    if not os.path.isfile(SOURCES_PRIVEES):
+        sys.exit('data/local/sources-archive.json introuvable (fichier privé, catégorie B : le restaurer depuis la '
+                 'sauvegarde chiffrée, node tools/importer-prive.js)')
+    return json.load(open(SOURCES_PRIVEES, encoding='utf-8'))['ancien_site_sources_locales']['motifs']
+
+
 def source_locale(ref):
     a, alb, n = ref.split('/')
-    for motif in SOURCES_LOCALES:
+    for motif in sources_locales():
         fs = glob.glob(os.path.join(archive(), motif.format(a=a, alb=alb, n=n)))
         if fs:   # la plus grande variante
             return max(fs, key=lambda p: Image.open(p).size[0])
@@ -281,10 +293,53 @@ def nettoyer(im):
     return propre
 
 
+DECISION_PHOTOS = os.path.join(RACINE, 'data', 'photos-validees-responsable.json')
+
+
+def validee(ref):
+    """Photo validée par le responsable (data/photos-validees-responsable.json, décision du 2026-12-07)."""
+    dossier, nom = ref.rsplit('/', 1)
+    v = json.load(open(DECISION_PHOTOS, encoding='utf-8'))['dossiers'].get(dossier)
+    if not v:
+        return False
+    return nom not in v.get('sauf', []) if v['photos'] == 'toutes' else nom in v['photos']
+
+
+def sources_non_conformes(reg, corr, refs=None):
+    """Photos d'album à traiter (ou déjà publiées) dont le fichier de l'ancien site manque dans l'archive des originaux
+    ou n'a pas l'empreinte du registre. Avec refs : seulement ces photos."""
+    par_id = {e['id']: e for e in reg['photos']}
+    a_voir = {(r['ref'], r['id']) for r in corr['photos'] if r['statut'] == 'ancien site' and r['liste'] == 'photos'}
+    a_voir |= {(p['ref'], e['id']) for e in reg['photos'] for p in e.get('publie', [])}
+    manque = []
+    for ref, i in sorted(a_voir):
+        if refs is not None and ref not in refs:
+            continue
+        brut = fichier_brut(par_id[i])
+        if not brut or sha256(brut) != par_id[i]['sha256_source']:
+            manque.append((ref, par_id[i]['image']))
+    return manque
+
+
 def cmd_traiter(o):
     reg = lire(REGISTRE); corr = lire(CORRESP)
     if not reg or not corr:
         sys.exit('Lancer d\'abord  registre  puis  associer.')
+    refs = set(o.refs) if o.refs else None
+    if refs is not None:
+        connues = {r['ref'] for r in corr['photos'] if r['statut'] == 'ancien site' and r['liste'] == 'photos'}
+        if refs - connues:
+            sys.exit('ARRÊT : --refs hors sélection « photos: » de l\'ancien site : ' + ', '.join(sorted(refs - connues)))
+    # Garde-fou : rien n'est écrit ni retiré tant qu'une source manque. Sans --refs, la passe complète retire du site
+    # toute photo non retraitée : elle exige donc que les sources de TOUTES les photos (sélection et déjà publiées) soient conformes.
+    manque = sources_non_conformes(reg, corr, refs)
+    if manque:
+        for ref, u in manque:
+            print(f'  source absente ou empreinte différente : {ref} <- {u}')
+        sys.exit(f'ARRÊT : {len(manque)} source(s) de l\'ancien site absente(s) ou non conforme(s) dans l\'archive des originaux'
+                 + ('' if refs is not None else ' : passe complète refusée (utiliser --refs pour un traitement limité)'))
+    if o.essai:
+        print('ESSAI À BLANC : aucun fichier écrit, retiré ni enregistré')
     par_id = {e['id']: e for e in reg['photos']}
     annee_courante = date.today().year
     faits = refus = 0
@@ -293,9 +348,14 @@ def cmd_traiter(o):
     for r in corr['photos']:
         if r['statut'] != 'ancien site' or r['liste'] != 'photos':
             continue
+        if refs is not None and r['ref'] not in refs:
+            # hors --refs : on note seulement l'image utilisée, pour la détection des doublons
+            deja.setdefault(r['id'], r['ref'])
+            continue
         e = par_id[r['id']]
         a = int(r['ref'][:4])
-        if annee_courante - a > ANS_MAX and MINEURS_PROBABLES.search(r['ref']) and r['ref'] not in (o.accord or []):
+        if annee_courante - a > ANS_MAX and MINEURS_PROBABLES.search(r['ref']) and r['ref'] not in (o.accord or []) \
+                and not validee(r['ref']):
             print(f"  NON TRAITÉE (album de plus de {ANS_MAX} ans, mineurs probables : accord requis) {r['ref']}"); refus += 1
             continue
         if r['id'] in deja and r['ref'] not in (o.accord or []):
@@ -307,6 +367,10 @@ def cmd_traiter(o):
         brut = fichier_brut(e)
         if not brut or sha256(brut) != e['sha256_source']:
             sys.exit(f"Fichier de l'ancien site introuvable ou modifié pour {e['image']}")
+        if o.essai:
+            print(f"  serait traitée : {r['ref']} <- {e['image'].split('/u/')[-1]}")
+            traitees.add(r['ref']); faits += 1
+            continue
         im = nettoyer(Image.open(brut))
         dossier = os.path.join(PHOTOS, *r['ref'].split('/')[:2]); os.makedirs(dossier, exist_ok=True)
         nom = r['ref'].split('/')[2]
@@ -330,13 +394,18 @@ def cmd_traiter(o):
         e['publie'] = e.get('publie', []) + [{'ref': r['ref'], 'fichiers': fichiers}]
         traitees.add(r['ref'])
         faits += 1
-    # Photos publiées auparavant mais absentes de la sélection actuelle (« photos: ») : fichiers retirés du site
+    if o.essai:
+        print(f'ESSAI À BLANC : {faits} photo(s) seraient traitées' + (f' · non traitées : {refus}' if refus else '')
+              + ('' if refs is not None else ' · les photos publiées hors de cette liste seraient retirées du site'))
+        return
+    # Photos publiées auparavant mais absentes de la sélection actuelle (« photos: ») : fichiers retirés du site.
+    # Avec --refs, seules les photos nommées sont concernées : les autres publications restent intactes.
     retirees = 0
     racine_photos = os.path.normcase(os.path.realpath(PHOTOS)) + os.sep
     for x in reg['photos']:
         garde = []
         for p in x.get('publie', []):
-            if p['ref'] in traitees:
+            if p['ref'] in traitees or (refs is not None and p['ref'] not in refs):
                 garde.append(p); continue
             for chemin in p.get('fichiers', {}):
                 ab = os.path.join(RACINE, chemin)
@@ -409,6 +478,8 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('commande', choices=['registre', 'associer', 'traiter', 'rapport'])
     a.add_argument('--accord', nargs='*', help='refs AAAA/album/NN d\'albums anciens explicitement autorisées')
+    a.add_argument('--refs', nargs='+', help='traiter : seulement ces refs AAAA/album/NN (les autres publications restent intactes)')
+    a.add_argument('--essai', action='store_true', help='traiter : essai à blanc, rien n\'est écrit ni retiré')
     o = a.parse_args()
     if o.commande == 'traiter':  # écrit dans docs/assets/photos/
         # Garde-fou (SYNC-PC-MAC.md) : rien n'est écrit dans docs/ sans le registre privé (même règle que tools/lib/prive.js)

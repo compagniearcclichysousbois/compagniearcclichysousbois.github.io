@@ -3,24 +3,24 @@ type: album
 titre: "Cérémonie des Mérites sportifs 2025"
 date: 2025
 description: "Cérémonie des Mérites sportifs 2025"
-selection_validee: false
+selection_validee: true
 photos:
-  # première sélection (photos de l'ancien site, sans flou) : à valider avant publication
-photos_en_attente:
-  - 2025/ceremonie-des-merites-sportifs/07
-  - 2025/ceremonie-des-merites-sportifs/09
-  - 2025/ceremonie-des-merites-sportifs/12
-  # accord requis avant publication : enfants d'autres clubs possibles (01, 02, 03, 04, 05, 06, 10, 11)
+  # photos de l'ancien site, sans flou : vérifiées et publiées sous la responsabilité du responsable (décision du 2026-12-07)
   - 2025/ceremonie-des-merites-sportifs/01
   - 2025/ceremonie-des-merites-sportifs/02
   - 2025/ceremonie-des-merites-sportifs/03
   - 2025/ceremonie-des-merites-sportifs/04
   - 2025/ceremonie-des-merites-sportifs/05
   - 2025/ceremonie-des-merites-sportifs/06
+  - 2025/ceremonie-des-merites-sportifs/07
+  - 2025/ceremonie-des-merites-sportifs/09
   - 2025/ceremonie-des-merites-sportifs/10
   - 2025/ceremonie-des-merites-sportifs/11
+photos_en_attente:
+  # absente de l'ancien site : non publiée
+  - 2025/ceremonie-des-merites-sportifs/12
 photos_hors_selection:
-  # photos de l'ancien site non retenues dans la première sélection (non publiées)
+  # hors sélection du responsable (non publiée)
   - 2025/ceremonie-des-merites-sportifs/08
 legendes:
   - photo: 2025/ceremonie-des-merites-sportifs/01

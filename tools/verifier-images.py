@@ -15,8 +15,8 @@ Une image n'est acceptée que si elle relève de l'un des DEUX circuits :
   A. photo floutée validée (ou graphisme) : son empreinte SHA-256 et son chemin figurent dans tools/images-validees.txt
      (uniquement après validation album par album) ;
      variante « photo-triee » (décision du 2026-11-30) : photo triée par le responsable lui-même, publiée SANS flou,
-     acceptée UNIQUEMENT dans les dossiers de DOSSIERS_TRIES (aujourd'hui : Bal des débutants 2026, Beursault départemental du 29/03/2025, Esbly du 05/12/2026 et Saint-Georges au Perreux du 06/12/2026), produite par
-     tools/photos-triees.py ; partout ailleurs une photo « photo-triee » est bloquée ;
+     acceptée UNIQUEMENT dans un dossier validé par le responsable (data/photos-validees-responsable.json, décision
+     du 2026-12-07), produite par tools/photos-triees.py ; partout ailleurs une photo « photo-triee » est bloquée ;
   B. photo reprise de l'ancien site public (dérogation du 2026-11-29, sans flou) : son chemin et son empreinte figurent
      dans data/provenance-photos.json (champ « publie »), rattachés à une image de https://www.1erecompagniedarcdeclichysousbois.fr/
      (registre produit par tools/ancien-site-photos.py, jamais à la main) ;
@@ -54,12 +54,20 @@ DOSSIERS_GRAPHISMES = ('src/assets/img/', 'docs/assets/img/')
 DOSSIERS_LICENCE = ('src/assets/img/histoire/', 'docs/assets/img/histoire/')
 REGISTRE_CREDITS = os.path.join(RACINE, 'data', 'credits-images.json')
 LICENCES_ACCEPTEES = ('domaine-public', 'cc0', 'cc-by', 'cc-by-sa')   # fixées ici, jamais lues dans le registre
-# Albums dont le responsable a trié lui-même les photos (« photos triées par moi », avec le dossier) : sans flou.
-# N'ajouter un dossier ici que sur instruction écrite du responsable (voir tools/photos-triees.py, ALBUMS_TRIES).
-DOSSIERS_TRIES = ('docs/assets/photos/2026/bal-des-debutants/',
-                  'docs/assets/photos/2025/tir-departemental-beursault/',   # décision écrite du 2026-11-30
-                  'docs/assets/photos/2026/esbly/',   # décision écrite du 2026-12-06
-                  'docs/assets/photos/2026/saint-georges-le-perreux/')   # décision écrite du 2026-12-06
+# Dossiers validés par le responsable (décision du 2026-12-07) : source unique data/photos-validees-responsable.json.
+# Une photo « photo-triee » (sans flou) n'est acceptée que dans l'un de ces dossiers. Fichier illisible : arrêt.
+DECISION_PHOTOS = os.path.join(RACINE, 'data', 'photos-validees-responsable.json')
+
+
+def dossiers_valides():
+    try:
+        d = json.load(open(DECISION_PHOTOS, encoding='utf-8'))['dossiers']
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        sys.exit(f'ARRÊT : data/photos-validees-responsable.json illisible ({e})')
+    return tuple(f'{DOSSIER_PHOTOS}{k}/' for k in d)
+
+
+DOSSIERS_TRIES = dossiers_valides()
 # Originaux : l'archive hors projet (copies de travail comprises) ; les anciens emplacements du projet,
 # désormais vides, restent surveillés au cas où un original y serait remis.
 SOURCES_ORIGINAUX = [d for d in [ARCHIVE] if d] + [os.path.join(RACINE, 'work', 'sources'), os.path.join(RACINE, 'photos-en-attente'),
@@ -397,7 +405,7 @@ def controler(rel, manif, originaux, ancien_site, credits=None):
         if manif[rel][0] != h:
             erreurs.append('contenu modifié depuis la validation (empreinte différente)')
         elif manif[rel][1] == 'photo-triee' and not rel.startswith(DOSSIERS_TRIES):
-            erreurs.append('photo « triée par le responsable » hors des albums autorisés (DOSSIERS_TRIES)')
+            erreurs.append('photo « triée par le responsable » hors des dossiers validés (data/photos-validees-responsable.json)')
         elif rel.startswith(DOSSIER_PHOTOS) and manif[rel][1] not in ('photo-floutee', 'photo-triee'):
             erreurs.append('photo non enregistrée comme copie floutée ni comme photo triée')
     elif rel in ancien_site:    # circuit B : photo reprise de l'ancien site public (registre de provenance)
@@ -458,7 +466,7 @@ def main():
             raison = ('original non flouté' if h in originaux else
                       'métadonnées : ' + ', '.join(meta) if meta else
                       None if o.graphisme else
-                      'album non déclaré « trié par le responsable » (DOSSIERS_TRIES)' if o.triee and not rel.startswith(DOSSIERS_TRIES) else
+                      'dossier non validé par le responsable (data/photos-validees-responsable.json)' if o.triee and not rel.startswith(DOSSIERS_TRIES) else
                       None if o.triee else
                       'ne provient pas de work/photos-floutees/' if h not in floutees else
                       'doit être sous docs/assets/photos/' if not rel.startswith(DOSSIER_PHOTOS) else None)
